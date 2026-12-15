@@ -1,0 +1,291 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\EquipmentItem;
+use App\Models\ImmigrationOffice;
+use App\Models\Package;
+use App\Models\Registration;
+use App\Models\Setting;
+use App\Services\ActivityLogger;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
+
+class PackageOperationController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $packages = Package::withCount('registrations')
+            ->orderByDesc('departure_date')
+            ->get();
+
+        $selectedPackage = null;
+        if ($request->filled('package_id')) {
+            $selectedPackage = $packages->firstWhere('id', (int) $request->query('package_id'));
+        }
+        if (! $selectedPackage) {
+            $selectedPackage = $packages->firstWhere('status', 'open') ?? $packages->first();
+        }
+
+        $activeTab = $request->query('tab', 'matrix');
+        if (! in_array($activeTab, ['matrix', 'room_seat', 'idcard', 'passport'], true)) {
+            $activeTab = 'matrix';
+        }
+
+        $docItems = EquipmentItem::where('item_type', 'document')
+            ->where('is_active', true)
+            ->orderBy('code')
+            ->get();
+
+        $immigrationOffices = ImmigrationOffice::where('is_active', true)->orderBy('id')->get();
+        $letterDefaults = [
+            'kemenag_office' => (string) (Setting::getValue('travel_kemenag_office', '') ?? ''),
+            'proxy_name' => (string) (Setting::getValue('proxy_receiver_name', '') ?? ''),
+            'proxy_birth' => (string) (Setting::getValue('proxy_receiver_birth', '') ?? ''),
+            'proxy_address' => (string) (Setting::getValue('proxy_receiver_address', '') ?? ''),
+            'proxy_nik' => (string) (Setting::getValue('proxy_receiver_nik', '') ?? ''),
+        ];
+
+        $registrations = collect();
+        $roomGroups = collect();
+        $stats = [
+            'total' => 0,
+            'passport_issue' => 0,
+            'vaccine_issue' => 0,
+            'name_mismatch' => 0,
+            'kemenhaj_ready' => 0,
+            'easy_passport' => 0,
+        ];
+
+        if ($selectedPackage) {
+            $registrations = Registration::with([
+                'package',
+                'pilgrim.activePassport',
+                'passport',
+                'equipments.equipmentItem',
+            ])
+                ->where('package_id', $selectedPackage->id)
+                ->whereIn('status', ['active', 'departed'])
+                ->get()
+                ->sortBy(function (Registration $reg) {
+                    $kk = $reg->pilgrim?->no_kk ?: 'ZZZZZZZZZZZZZZZZ';
+                    $name = mb_strtoupper((string) $reg->pilgrim?->full_name);
+
+                    return $kk . '|' . $name;
+                })
+                ->values();
+
+            $stats['total'] = $registrations->count();
+
+            foreach ($registrations as $reg) {
+                $pStatus = $reg->passportValidityStatus();
+                if (in_array($pStatus, ['missing', 'expired', 'expiring_soon'], true)) {
+                    $stats['passport_issue']++;
+                }
+
+                $vStatus = $reg->pilgrim?->effectiveVaccineStatus($selectedPackage->departure_date) ?? 'belum';
+                if ($vStatus !== 'aktif') {
+                    $stats['vaccine_issue']++;
+                }
+
+                if (! empty($reg->nameDiscrepancies())) {
+                    $stats['name_mismatch']++;
+                }
+
+                if (! empty($reg->kemenhaj_id)) {
+                    $stats['kemenhaj_ready']++;
+                }
+
+                if ($reg->easy_passport_batch) {
+                    $stats['easy_passport']++;
+                }
+            }
+
+            $roomGroups = $registrations
+                ->filter(fn (Registration $r) => ! empty($r->room_number))
+                ->groupBy(fn (Registration $r) => strtoupper(trim((string) $r->room_number)))
+                ->sortKeys();
+        }
+
+        return view('operations.index', compact(
+            'packages',
+            'selectedPackage',
+            'activeTab',
+            'registrations',
+            'docItems',
+            'immigrationOffices',
+            'letterDefaults',
+            'roomGroups',
+            'stats'
+        ));
+    }
+
+    public function saveRoomSeat(Request $request, Package $package): RedirectResponse
+    {
+        $rows = $request->input('rows', []);
+
+        DB::transaction(function () use ($package, $rows) {
+            $registrations = Registration::where('package_id', $package->id)
+                ->whereIn('id', array_keys($rows))
+                ->get()
+                ->keyBy('id');
+
+            foreach ($rows as $regId => $data) {
+                $reg = $registrations->get((int) $regId);
+                if (! $reg) {
+                    continue;
+                }
+
+                $oldRoom = $reg->room_number;
+                $newRoom = trim((string) ($data['room_number'] ?? '')) ?: null;
+                $newSeat = strtoupper(trim((string) ($data['seat_number'] ?? ''))) ?: null;
+                $newRelation = strtoupper(trim((string) ($data['seat_relation'] ?? ''))) ?: null;
+
+                // No. Koper otomatis merujuk ke Nomor Kamar jika belum di-override manual
+                $newLuggage = $reg->luggage_number;
+                if ($newRoom && (empty($newLuggage) || $newLuggage === $oldRoom)) {
+                    $newLuggage = $newRoom;
+                }
+
+                $reg->update([
+                    'room_number' => $newRoom,
+                    'seat_number' => $newSeat,
+                    'seat_relation' => $newRelation,
+                    'luggage_number' => $newLuggage,
+                ]);
+            }
+
+            ActivityLogger::log(
+                action: 'update',
+                module: 'operations',
+                description: "Memperbarui Rooming List & Block Seat Pesawat pada paket {$package->name}.",
+                subject: $package
+            );
+        });
+
+        return redirect()->route('operations.index', ['package_id' => $package->id, 'tab' => 'room_seat'])
+            ->with('success', 'Rooming List, Block Seat Pesawat, dan sinkronisasi Nomor Koper berhasil disimpan.');
+    }
+
+    public function saveIdCardLuggage(Request $request, Package $package): RedirectResponse
+    {
+        $rows = $request->input('rows', []);
+        $checkedIds = array_map('intval', $request->input('checked_ids', []));
+
+        DB::transaction(function () use ($package, $rows, $checkedIds) {
+            $registrations = Registration::where('package_id', $package->id)
+                ->whereIn('id', array_keys($rows))
+                ->get()
+                ->keyBy('id');
+
+            foreach ($rows as $regId => $data) {
+                $reg = $registrations->get((int) $regId);
+                if (! $reg) {
+                    continue;
+                }
+
+                $luggage = trim((string) ($data['luggage_number'] ?? '')) ?: $reg->room_number;
+                $kemenhajId = trim((string) ($data['kemenhaj_id'] ?? '')) ?: null;
+
+                $reg->update([
+                    'luggage_number' => $luggage,
+                    'kemenhaj_id' => $kemenhajId,
+                    'id_card_checked' => in_array((int) $regId, $checkedIds, true),
+                ]);
+            }
+
+            ActivityLogger::log(
+                action: 'update',
+                module: 'operations',
+                description: "Memperbarui ID Card (SISKOPATUH Kemenhaj) & Nomor Koper pada paket {$package->name}.",
+                subject: $package
+            );
+        });
+
+        return redirect()->route('operations.index', ['package_id' => $package->id, 'tab' => 'idcard'])
+            ->with('success', 'Data ID Card Kemenhaj & Nomor Koper berhasil disimpan.');
+    }
+
+    public function saveVaccines(Request $request, Package $package): RedirectResponse
+    {
+        $rows = $request->input('vaccines', []);
+
+        DB::transaction(function () use ($package, $rows) {
+            $registrations = Registration::with('pilgrim')
+                ->where('package_id', $package->id)
+                ->whereIn('id', array_keys($rows))
+                ->get()
+                ->keyBy('id');
+
+            foreach ($rows as $regId => $data) {
+                $reg = $registrations->get((int) $regId);
+                if (! $reg || ! $reg->pilgrim) {
+                    continue;
+                }
+
+                $status = in_array($data['vaccine_status'] ?? 'belum', ['belum', 'aktif', 'expired'], true)
+                    ? $data['vaccine_status']
+                    : 'belum';
+
+                $reg->pilgrim->update([
+                    'vaccine_status' => $status,
+                    'vaccine_doses' => trim((string) ($data['vaccine_doses'] ?? '')) ?: null,
+                    'vaccine_expiry_date' => ! empty($data['vaccine_expiry_date']) ? $data['vaccine_expiry_date'] : null,
+                ]);
+
+                // Sinkronisasi balik ke checklist dokumen DOC-VAKSIN
+                if ($status === 'aktif') {
+                    $vaksinDoc = $reg->equipments()
+                        ->whereHas('equipmentItem', fn ($q) => $q->where('code', 'DOC-VAKSIN'))
+                        ->first();
+                    if ($vaksinDoc && ! $vaksinDoc->is_submitted) {
+                        $vaksinDoc->update([
+                            'is_submitted' => true,
+                            'qty_handed_over' => 1,
+                            'submitted_at' => now(),
+                            'verified_by' => auth()->id(),
+                        ]);
+                    }
+                }
+            }
+
+            ActivityLogger::log(
+                action: 'update',
+                module: 'operations',
+                description: "Memperbarui data vaksin jemaah secara massal pada paket {$package->name}.",
+                subject: $package
+            );
+        });
+
+        return redirect()->route('operations.index', ['package_id' => $package->id, 'tab' => 'matrix'])
+            ->with('success', 'Data vaksin jemaah berhasil diperbarui.');
+    }
+
+    public function saveEasyPassport(Request $request, Package $package): RedirectResponse
+    {
+        $selectedIds = array_map('intval', $request->input('easy_ids', []));
+
+        DB::transaction(function () use ($package, $selectedIds) {
+            Registration::where('package_id', $package->id)->update(['easy_passport_batch' => false]);
+
+            if (! empty($selectedIds)) {
+                Registration::where('package_id', $package->id)
+                    ->whereIn('id', $selectedIds)
+                    ->update(['easy_passport_batch' => true]);
+            }
+
+            ActivityLogger::log(
+                action: 'update',
+                module: 'operations',
+                description: 'Memperbarui daftar pengajuan Easy Passport (' . count($selectedIds) . " jemaah) pada paket {$package->name}.",
+                subject: $package
+            );
+        });
+
+        return redirect()->route('operations.index', ['package_id' => $package->id, 'tab' => 'passport'])
+            ->with('success', 'Daftar pengajuan Easy Passport (' . count($selectedIds) . ' jemaah) berhasil disimpan.');
+    }
+}
+

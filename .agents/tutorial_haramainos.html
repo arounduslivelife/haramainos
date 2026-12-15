@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panduan Penggunaan HaramainOS — Buku Tutorial Resmi</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --accent: #059669;
+    --accent-soft: #ecfdf5;
+    --sidebar: #0f172a;
+    --sidebar-text: #cbd5e1;
+  }
+  body.dark {
+    --bg: #0b1120;
+    --card: #111827;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --border: #1e293b;
+    --accent-soft: rgba(16, 185, 129, 0.14);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    display: flex;
+    min-height: 100vh;
+  }
+  aside {
+    width: 280px;
+    background: var(--sidebar);
+    color: var(--sidebar-text);
+    padding: 20px 16px;
+    position: fixed;
+    inset: 0 auto 0 0;
+    overflow-y: auto;
+    border-right: 1px solid #1e293b;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid #1e293b; }
+  .logo-box { width: 38px; height: 38px; border-radius: 10px; background: #059669; color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .brand-title { color: #fff; font-weight: 700; font-size: 16px; line-height: 1.2; }
+  .brand-sub { color: #34d399; font-size: 11px; }
+  .search-box { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid #334155; background: #1e293b; color: #fff; font-size: 13px; outline: none; }
+  .search-box:focus { border-color: #10b981; }
+  nav { display: flex; flex-direction: column; gap: 4px; }
+  nav a { color: var(--sidebar-text); text-decoration: none; padding: 8px 11px; border-radius: 9px; font-size: 13px; font-weight: 500; transition: background .15s; }
+  nav a:hover, nav a.active { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
+  main { margin-left: 280px; flex: 1; padding: 28px 34px 64px; max-width: 1040px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
+  .topbar h1 { margin: 0; font-size: 24px; }
+  .btn-group { display: flex; gap: 8px; }
+  .btn { border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 8px 14px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  section { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px 24px; margin-bottom: 20px; }
+  section h2 { margin: 0 0 8px; font-size: 18px; display: flex; align-items: center; gap: 10px; }
+  .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--accent-soft); color: var(--accent); }
+  .route-tag { font-family: ui-monospace, monospace; font-size: 11px; background: var(--bg); padding: 2px 7px; border-radius: 6px; border: 1px solid var(--border); color: var(--muted); }
+  ol, ul { padding-left: 20px; margin: 10px 0; }
+  li { margin-bottom: 6px; font-size: 14px; }
+  .tip { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--accent-soft); border: 1px solid rgba(5,150,105,0.28); font-size: 13px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 10px; }
+  .mini-card { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); font-size: 13px; }
+  .mini-card strong { display: block; margin-bottom: 4px; }
+  @media (max-width: 860px) {
+    aside { position: static; width: 100%; height: auto; }
+    body { flex-direction: column; }
+    main { margin-left: 0; padding: 18px; }
+  }
+  @media print {
+    aside, .btn-group { display: none !important; }
+    main { margin: 0; max-width: none; padding: 0; }
+    section { break-inside: avoid; border: 1px solid #cbd5e1; }
+  }
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand">
+    <div class="logo-box">H</div>
+    <div>
+      <div class="brand-title">HaramainOS</div>
+      <div class="brand-sub">Panduan Operasional &amp; Keuangan</div>
+    </div>
+  </div>
+  <input id="searchInput" class="search-box" type="text" placeholder="Cari tutorial (misal: OCR, tabungan, paspor)...">
+  <nav id="navList">
+    <a href="#persiapan">1. Persiapan Awal &amp; Pengaturan</a>
+    <a href="#master">2. Master Data &amp; Stok Awal</a>
+    <a href="#dashboard">3. Dashboard &amp; Quick Search 360°</a>
+    <a href="#registrasi">4. Registrasi Jemaah &amp; Tabungan</a>
+    <a href="#kwitansi">5. Kwitansi Multi-Jemaah &amp; WA</a>
+    <a href="#serah-terima">6. Serah Terima Barang &amp; Gudang</a>
+    <a href="#operasional">7. Operasional Paket &amp; Surat Paspor</a>
+    <a href="#keuangan">8. Biaya Paket &amp; Jurnal Umum</a>
+    <a href="#laporan">9. Laporan 6 Tab Independen</a>
+  </nav>
+</aside>
+
+<main>
+  <div class="topbar">
+    <div>
+      <h1>Buku Panduan Penggunaan HaramainOS</h1>
+      <div style="font-size:13px; color:var(--muted);">SOP Langkah-demi-Langkah untuk Admin, Kasir, Operasional, dan Owner Travel Umroh &amp; Haji</div>
+    </div>
+    <div class="btn-group">
+      <button class="btn" onclick="document.body.classList.toggle('dark')">Mode Gelap / Terang</button>
+      <button class="btn btn-primary" onclick="window.print()">Cetak / Simpan PDF</button>
+    </div>
+  </div>
+
+  <section id="persiapan" data-keywords="pengaturan logo ppiu imigrasi siskopatuh xlsm ocr gemini user">
+    <h2><span class="badge">Langkah 1</span> Persiapan Awal &amp; Pengaturan <span class="route-tag">/settings</span></h2>
+    <ol>
+      <li>Buka menu <strong>Pengaturan &amp; User</strong> lalu lengkapi <strong>Identitas Travel</strong>: Nama Perusahaan, No. PPIU, Nama Direktur, Alamat, Telepon, Email, Kota, serta unggah <strong>Logo Perusahaan</strong> (otomatis tampil di halaman Login, Sidebar, dan seluruh dokumen cetak).</li>
+      <li>Atur <strong>Format Penomoran Surat Otomatis</strong> (Kode Cabang, Kode Perusahaan, Nomor Urut Terakhir) agar surat Rekomendasi Kemenag, Kanim, dan SPJJ otomatis bernomor urut dengan bulan Romawi.</li>
+      <li>Lengkapi alamat <strong>Master Kantor Imigrasi</strong> (3 default: Tegal, Tasikmalaya, Cirebon — dapat ditambah/diedit kapan saja).</li>
+      <li>Unggah file template resmi <strong>SISKOPATUH (.xlsm)</strong> jika ingin export langsung ke format portal Kemenhaj.</li>
+      <li><em>Opsional:</em> Aktifkan <strong>OCR AI (Gemini)</strong> dengan memasukkan API Key Google AI Studio (batas 100 scan/hari) untuk akurasi pembacaan KTP yang lebih tinggi.</li>
+      <li><strong>Pembaruan Sistem HaramainOS:</strong> Klik <em>Periksa Pembaruan</em> untuk mengecek rilis baru, lalu klik <em>Perbarui Aplikasi &amp; Database</em> agar berkas aplikasi dan struktur database otomatis diperbarui tanpa menghapus data operasional.</li>
+    </ol>
+  </section>
+
+  <section id="master" data-keywords="paket equipment perlengkapan pria wanita supplier pembelian saldo awal kas coa">
+    <h2><span class="badge">Langkah 2</span> Master Data, Paket &amp; Stok Awal <span class="route-tag">/master/*</span></h2>
+    <ol>
+      <li><strong>Equipment &amp; Dokumen</strong> (<span class="route-tag">/master/equipment</span>): Aplikasi sudah menyediakan <strong>18 item perlengkapan default</strong> (terpisah otomatis untuk Pria, Wanita, dan Umum), 7 dokumen include paket, serta komponen upgradable (Upgrade Kamar Triple/Double).</li>
+      <li><strong>Saldo Awal Kas</strong> (<span class="route-tag">/journals/create</span>): Masuk ke tab <em>Saldo Awal Kas</em> untuk memasukkan kas awal tunai/bank perusahaan.</li>
+      <li><strong>Pembelian Stok Gudang</strong> (<span class="route-tag">/purchases/create</span>): Catat faktur pembelian koper, kain ihram, kerudung, dll dari supplier agar stok bertambah dan HPP rata-rata otomatis terhitung.</li>
+      <li><strong>Paket Umroh &amp; Haji</strong> (<span class="route-tag">/master/packages/create</span>): Buat paket keberangkatan, unggah <strong>Brosur Portrait</strong>, tentukan kuota, harga dasar, dan centang perlengkapan bawaan paket.</li>
+    </ol>
+  </section>
+
+  <section id="dashboard" data-keywords="dashboard cari nik quick search popup 360 paket aktif brosur tabungan kk keluarga">
+    <h2><span class="badge">Langkah 3</span> Dashboard &amp; Pencarian Cepat 360° <span class="route-tag">/dashboard</span></h2>
+    <div class="grid-2">
+      <div class="mini-card">
+        <strong>Pencarian Cepat NIK / Jemaah</strong>
+        Ketik potongan NIK, Nama, No. KK, No. HP, atau No. Paspor di kolom paling atas Dashboard. Klik hasil untuk membuka <strong>Popup Ringkasan 360°</strong> (identitas, keluarga se-KK, paspor, vaksin, tabungan, sisa tagihan, dokumen).
+      </div>
+      <div class="mini-card">
+        <strong>Monitor Paket Aktif (Brosur)</strong>
+        Klik kartu <strong>Paket Aktif</strong> untuk membuka galeri brosur. Klik brosur untuk melihat daftar jemaah, tanda <strong>✓</strong> (siap) / <strong>!</strong> (kurang berkas/anomali), serta klik nama untuk menyorot keluarga se-KK.
+      </div>
+      <div class="mini-card">
+        <strong>Kartu Tabungan Jemaah</strong>
+        Klik kartu <strong>Tabungan Jemaah</strong> untuk membuka popup saldo per jemaah beserta pintasan Profil, Setor Kwitansi, dan Pilih Paket (khusus yang belum punya paket aktif).
+      </div>
+    </div>
+  </section>
+
+  <section id="registrasi" data-keywords="registrasi daftar jemaah pilih paket tabungan ocr ktp kamera galeri foto dokumen beda ejaan">
+    <h2><span class="badge">Langkah 4</span> Registrasi Jemaah &amp; Dokumen <span class="route-tag">/registrations/create</span></h2>
+    <ol>
+      <li><strong>Pilih Mode Pendaftaran:</strong> pilih <em>Pilih Paket Sekarang</em> atau <em>Belum Pilih Paket (Tabungan)</em> jika jemaah baru ingin menabung dulu.</li>
+      <li><strong>Cari Jemaah Lama / Scan KTP:</strong> Ketik sebagian <strong>NIK atau Nama</strong> untuk live search otomatis, atau klik ikon <strong>Kamera / Galeri</strong> untuk scan OCR KTP.</li>
+      <li><strong>Kustomisasi Perlengkapan:</strong> Daftar barang otomatis menyesuaikan Paket dan Jenis Kelamin (Laki-laki / Perempuan). Pilih <em>Stok Perusahaan (Kena HPP)</em> atau <em>Milik Sendiri</em>.</li>
+      <li><strong>Dokumen Persyaratan:</strong> Pilih <em>Sudah Punya</em> atau <em>Diurus Perusahaan</em>. Gunakan ikon <strong>Kamera / Galeri</strong> untuk memotret atau mengunggah arsip foto/PDF dokumen (otomatis terkompresi dengan preview). Sistem juga otomatis memberi peringatan jika ada <strong>Beda Ejaan Nama</strong> antara KTP dan dokumen pendukung.</li>
+      <li><strong>Pakai Saldo Tabungan:</strong> Jika jemaah penabung kini memilih paket, aktifkan opsi <em>Gunakan Saldo Tabungan</em> di panel ringkasan kanan agar tagihan otomatis terpotong.</li>
+    </ol>
+    <div class="tip"><strong>Tips:</strong> Dokumen susulan atau ganti paket dapat dilengkapi kapan saja pada halaman <strong>Detail Registrasi</strong> (<span class="route-tag">/registrations/{id}</span>) yang juga dilengkapi tombol Kamera &amp; Galeri.</div>
+  </section>
+
+  <section id="kwitansi" data-keywords="kwitansi bayar dp cicilan pelunasan tabungan multi jemaah terbilang whatsapp wa cetak chrome">
+    <h2><span class="badge">Langkah 5</span> Kwitansi Multi-Jemaah &amp; Kirim WA <span class="route-tag">/payments</span></h2>
+    <ol>
+      <li>Klik tombol tambah di menu <strong>Kwitansi</strong> (<span class="route-tag">/payments/create</span>).</li>
+      <li>Ketik <strong>Nama Pembayar</strong> secara manual (bisa keluarga/perwakilan yang menyetor uang), pilih tanggal &amp; rekening Kas/Bank.</li>
+      <li>Tambahkan <strong>1 atau beberapa jemaah</strong> pada baris alokasi: pilih apakah pembayaran ditujukan untuk <em>Paket Aktif</em> atau <em>Tabungan Jemaah</em>, lalu masukkan nominalnya.</li>
+      <li>Setelah disimpan, klik ikon <strong>Printer</strong> untuk membuka dialog <strong>Cetak Chrome</strong> (bisa langsung print atau <em>Save as PDF</em>, sudah lengkap dengan <strong>Terbilang</strong> dan <strong>Jenis Pembayaran</strong>).</li>
+      <li>Klik ikon <strong>WhatsApp</strong> untuk mengirim ringkasan kwitansi beserta tautan publik bertoken aman kepada jemaah.</li>
+    </ol>
+  </section>
+
+  <section id="serah-terima" data-keywords="serah terima barang perlengkapan parsial foto bukti inventori stok gudang">
+    <h2><span class="badge">Langkah 6</span> Serah Terima Barang &amp; Inventori <span class="route-tag">/handovers</span></h2>
+    <ol>
+      <li>Buka <strong>Serah Terima Barang</strong> → klik tambah (<span class="route-tag">/handovers/create</span>), pilih registrasi jemaah.</li>
+      <li>Isi jumlah barang yang diserahkan hari itu (mendukung <strong>serah terima parsial</strong> bertahap) dan unggah/foto bukti serah terima.</li>
+      <li>Simpan → stok gudang otomatis berkurang, mutasi tercatat di <strong>Inventori (In/Out)</strong>, dan klik ikon printer untuk mencetak <strong>Bukti Serah Terima</strong> via Chrome.</li>
+    </ol>
+  </section>
+
+  <section id="operasional" data-keywords="operasional roomlist block seat id card koper vaksin easy passport rekom paspor surat kuasa penambahan nama orang tua siskopatuh xlsm manifest">
+    <h2><span class="badge">Langkah 7</span> Operasional Paket &amp; Surat Paspor <span class="route-tag">/operations</span></h2>
+    <ol>
+      <li>Pilih paket keberangkatan pada menu <strong>Operasional Paket</strong>.</li>
+      <li>Kelola 4 tab utama: <strong>Room &amp; Seat</strong> (nomor kamar &amp; seat pesawat per keluarga), <strong>ID Card &amp; Koper</strong> (input ID Kemenhaj &amp; no. koper), <strong>Vaksin</strong> (update massal status vaksin yang sinkron ke dokumen), dan <strong>Easy Passport</strong> (seleksi jemaah batch kolektif).</li>
+      <li>Gunakan tombol <strong>Cetak &amp; Export</strong> di kanan atas untuk:
+        <ul>
+          <li>Export <strong>SISKOPATUH (.xlsm / .csv)</strong>, <strong>Manifest Maskapai</strong>, <strong>ID Card &amp; Koper</strong>, dan <strong>Kekurangan Umroh</strong>.</li>
+          <li>Cetak Chrome: <strong>Roomlist</strong>, <strong>Block Seat</strong>, <strong>Stiker Koper</strong>, <strong>Easy Passport</strong>, <strong>Rekomendasi &amp; SPJJ Paspor (3 halaman)</strong>, <strong>Surat Kuasa</strong>, <strong>Surat Pernyataan</strong>, <strong>Surat Penambahan Nama (Bin/Binti)</strong>, serta <strong>Surat Pernyataan Orang Tua (anak ≤ 17 th)</strong>.</li>
+        </ul>
+      </li>
+    </ol>
+  </section>
+
+  <section id="keuangan" data-keywords="biaya paket kas keluar tiket hotel visa muthowif jurnal umum biaya kantor listrik gaji pindah buku">
+    <h2><span class="badge">Langkah 8</span> Input Biaya Paket &amp; Jurnal Umum <span class="route-tag">/expenses</span> <span class="route-tag">/journals</span></h2>
+    <ul>
+      <li><strong>Input Biaya Paket (<span class="route-tag">/expenses</span>):</strong> Catat seluruh biaya langsung per paket (Tiket, Hotel, Visa, Muthowif, Transportasi, Handling) agar perhitungan Laba/Rugi per Paket akurat.</li>
+      <li><strong>Input Jurnal Umum (<span class="route-tag">/journals</span>):</strong> Catat <em>Biaya Umum Kantor</em> (listrik, internet, gaji, promosi), <em>Saldo Awal Kas</em>, <em>Mutasi Kas/Bank</em>, dan <em>Jurnal Manual</em>.</li>
+    </ul>
+  </section>
+
+  <section id="laporan" data-keywords="laporan tab kas bank arus kas laba rugi piutang pembayaran tabungan neraca buku besar manifest cetak csv">
+    <h2><span class="badge">Langkah 9</span> Laporan 6 Tab Independen <span class="route-tag">/reports</span></h2>
+    <p style="font-size:14px; margin:6px 0 10px;">Seluruh laporan terpusat pada 1 halaman dengan <strong>6 tab independen</strong> (berpindah tab tidak mereset filter maupun data yang sedang Anda lihat di tab lain):</p>
+    <div class="grid-2">
+      <div class="mini-card"><strong>1. Kas &amp; Bank</strong>Saldo akhir per rekening + mutasi masuk/keluar sesuai rentang tanggal.</div>
+      <div class="mini-card"><strong>2. Laba Rugi</strong>Laba/Rugi Perusahaan (COA 4xxx vs 5xxx) dan Laba/Rugi per Paket.</div>
+      <div class="mini-card"><strong>3. Piutang &amp; Pembayaran</strong>Daftar sisa tagihan jemaah (dengan tombol WA pengingat) + rekap kwitansi masuk.</div>
+      <div class="mini-card"><strong>4. Tabungan Jemaah</strong>Rekap saldo tabungan per jemaah + riwayat mutasi setoran &amp; pemakaian.</div>
+      <div class="mini-card"><strong>5. Neraca &amp; Buku Besar</strong>Neraca Aset vs Kewajiban &amp; Ekuitas + rincian Buku Besar per akun COA.</div>
+      <div class="mini-card"><strong>6. Operasional &amp; Manifest</strong>Rekap kuota, kelengkapan dokumen, paspor bermasalah, vaksin, + Cetak Manifest.</div>
+    </div>
+    <div class="tip">Setiap tab memiliki tombol <strong>Cetak / Simpan PDF (Chrome)</strong> dan <strong>Export CSV</strong> yang otomatis mengikuti filter aktif pada tab tersebut.</div>
+  </section>
+</main>
+
+<script>
+  const input = document.getElementById('searchInput');
+  const sections = Array.from(document.querySelectorAll('main section'));
+  const navLinks = Array.from(document.querySelectorAll('#navList a'));
+
+  input.addEventListener('input', function () {
+    const q = this.value.trim().toLowerCase();
+    sections.forEach((sec) => {
+      const text = (sec.innerText + ' ' + (sec.dataset.keywords || '')).toLowerCase();
+      sec.style.display = (!q || text.includes(q)) ? '' : 'none';
+    });
+  });
+
+  navLinks.forEach((a) => {
+    a.addEventListener('click', () => {
+      navLinks.forEach((x) => x.classList.remove('active'));
+      a.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
+

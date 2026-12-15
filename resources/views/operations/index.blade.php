@@ -1,0 +1,729 @@
+@extends('layouts.app')
+
+@section('title', 'Operasional Keberangkatan')
+@section('page_title', 'Operasional Keberangkatan')
+
+@section('header_actions')
+    @if ($selectedPackage)
+        <div class="flex items-center gap-2" x-data="{ exportOpen: false }">
+            {{-- 1 Dropdown Terpusat untuk Semua Cetak & Export --}}
+            <div class="relative">
+                <button type="button" @click="exportOpen = !exportOpen"
+                        class="h-10 px-3.5 rounded-xl bg-slate-800 text-white text-xs font-semibold hover:bg-slate-900 inline-flex items-center gap-2 shadow-xs shrink-0">
+                    <x-icon name="printer" class="w-4 h-4 shrink-0" />
+                    <span class="hidden sm:inline">Cetak &amp; Export</span>
+                    <x-icon name="chevron-right" class="w-3.5 h-3.5 transition-transform" ::class="exportOpen ? 'rotate-90' : ''" />
+                </button>
+
+                <div x-show="exportOpen" x-cloak @click.away="exportOpen = false" x-transition
+                     class="absolute right-0 mt-2 w-64 rounded-2xl bg-white border border-slate-200 shadow-xl py-2 z-40 text-xs">
+                    <div class="px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Export Excel / CSV</div>
+                    <a href="{{ route('print.ops.siskopatuh.xlsm', $selectedPackage) }}" class="flex items-center gap-2.5 px-3.5 py-2 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 font-semibold">
+                        <x-icon name="download" class="w-3.5 h-3.5 shrink-0 text-emerald-600" />
+                        <span>SISKOPATUH Langsung (.xlsm)</span>
+                    </a>
+                    <a href="{{ route('print.ops.siskopatuh.csv', $selectedPackage) }}" class="flex items-center gap-2.5 px-3.5 py-2 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">
+                        <x-icon name="download" class="w-3.5 h-3.5 shrink-0 text-indigo-600" />
+                        <span>Template SISKOPATUH (.csv)</span>
+                    </a>
+                    <a href="{{ route('print.ops.airline-manifest.csv', $selectedPackage) }}" class="flex items-center gap-2.5 px-3.5 py-2 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">
+                        <x-icon name="download" class="w-3.5 h-3.5 shrink-0 text-slate-500" />
+                        <span>Manifest Maskapai</span>
+                    </a>
+                    <a href="{{ route('print.ops.idcard.csv', $selectedPackage) }}" class="flex items-center gap-2.5 px-3.5 py-2 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">
+                        <x-icon name="download" class="w-3.5 h-3.5 shrink-0 text-slate-500" />
+                        <span>Data ID Card &amp; Stiker Koper</span>
+                    </a>
+                    <a href="{{ route('print.ops.shortage.csv', $selectedPackage) }}" class="flex items-center gap-2.5 px-3.5 py-2 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">
+                        <x-icon name="download" class="w-3.5 h-3.5 shrink-0 text-slate-500" />
+                        <span>Matriks Kekurangan Dokumen</span>
+                    </a>
+
+                    <div class="my-1.5 border-t border-slate-100"></div>
+                    <div class="px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Cetak PDF</div>
+                    <a href="{{ route('print.manifest.pdf', $selectedPackage) }}" target="_blank" class="flex items-center gap-2.5 px-3.5 py-2 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">
+                        <x-icon name="printer" class="w-3.5 h-3.5 shrink-0 text-emerald-600" />
+                        <span>Manifest Keberangkatan</span>
+                    </a>
+                    <a href="{{ route('print.ops.roomlist.pdf', $selectedPackage) }}" target="_blank" class="flex items-center gap-2.5 px-3.5 py-2 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">
+                        <x-icon name="printer" class="w-3.5 h-3.5 shrink-0 text-emerald-600" />
+                        <span>Rooming List Hotel</span>
+                    </a>
+                    <a href="{{ route('print.ops.blockseat.pdf', $selectedPackage) }}" target="_blank" class="flex items-center gap-2.5 px-3.5 py-2 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">
+                        <x-icon name="printer" class="w-3.5 h-3.5 shrink-0 text-emerald-600" />
+                        <span>Block Seat Pesawat &amp; Absensi</span>
+                    </a>
+                    <a href="{{ route('print.ops.stickers.pdf', $selectedPackage) }}" target="_blank" class="flex items-center gap-2.5 px-3.5 py-2 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">
+                        <x-icon name="printer" class="w-3.5 h-3.5 shrink-0 text-emerald-600" />
+                        <span>Stiker Koper (No. Kamar)</span>
+                    </a>
+                </div>
+            </div>
+
+            <a href="{{ route('packages.edit', $selectedPackage) }}" title="Edit Info Hotel / TL / Muthawif Paket"
+               class="w-10 h-10 rounded-xl border border-slate-300 text-slate-700 inline-flex items-center justify-center hover:bg-slate-50 shrink-0">
+                <x-icon name="settings" class="w-4 h-4" />
+            </a>
+        </div>
+    @endif
+@endsection
+
+@section('content')
+<div class="space-y-4">
+    {{-- Pemilih Paket + Strip Ringkasan Ringkas dalam 1 Kartu --}}
+    <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3 shadow-xs">
+        <form method="GET" action="{{ route('operations.index') }}" class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+            <input type="hidden" name="tab" value="{{ $activeTab }}">
+            <div class="flex items-center gap-2 text-sm font-bold text-slate-800 shrink-0">
+                <x-icon name="plane" class="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>Paket:</span>
+            </div>
+            <select name="package_id" onchange="this.form.submit()"
+                    class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-semibold bg-white">
+                @forelse ($packages as $pkg)
+                    <option value="{{ $pkg->id }}" @selected($selectedPackage?->id === $pkg->id)>
+                        {{ $pkg->code }} — {{ $pkg->name }} (Berangkat: {{ $pkg->departure_date->format('d M Y') }} • {{ $pkg->registrations_count }} Jemaah)
+                    </option>
+                @empty
+                    <option value="">Belum ada paket tersedia</option>
+                @endforelse
+            </select>
+        </form>
+
+        @if ($selectedPackage)
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-2.5 border-t border-slate-100 text-xs">
+                <span class="text-slate-600">Jemaah: <strong class="font-mono text-slate-900">{{ $stats['total'] }}</strong></span>
+                <span class="{{ $stats['passport_issue'] > 0 ? 'text-amber-700 font-semibold' : 'text-slate-600' }}">
+                    Paspor &lt; 6 Bln / Kosong: <strong class="font-mono">{{ $stats['passport_issue'] }}</strong>
+                </span>
+                <span class="{{ $stats['vaccine_issue'] > 0 ? 'text-amber-700 font-semibold' : 'text-slate-600' }}">
+                    Vaksin Belum/Exp: <strong class="font-mono">{{ $stats['vaccine_issue'] }}</strong>
+                </span>
+                <span class="{{ $stats['name_mismatch'] > 0 ? 'text-rose-600 font-semibold' : 'text-slate-600' }}">
+                    Beda Ejaan Nama: <strong class="font-mono">{{ $stats['name_mismatch'] }}</strong>
+                </span>
+                <span class="text-emerald-700 font-semibold">
+                    ID SISKOPATUH: <strong class="font-mono">{{ $stats['kemenhaj_ready'] }}/{{ $stats['total'] }}</strong>
+                </span>
+            </div>
+        @endif
+    </div>
+
+    @if (! $selectedPackage)
+        <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-500">
+            Belum ada paket keberangkatan. Buat paket terlebih dahulu di menu <strong>Paket Umroh &amp; Haji</strong>.
+        </div>
+    @else
+        {{-- 4 Tab Bersih (Tanpa Tombol Menumpuk di Sebelahnya) --}}
+        @php
+            $tabs = [
+                'matrix' => ['label' => 'Dokumen & Vaksin', 'icon' => 'file-check'],
+                'room_seat' => ['label' => 'Kamar & Seat', 'icon' => 'briefcase'],
+                'idcard' => ['label' => 'ID Kemenhaj & Koper', 'icon' => 'id-card'],
+                'passport' => ['label' => 'Paspor & Surat', 'icon' => 'clipboard-list'],
+            ];
+        @endphp
+        <div class="flex items-center gap-1.5 overflow-x-auto border-b border-slate-200 pb-2">
+            @foreach ($tabs as $key => $tab)
+                <a href="{{ route('operations.index', ['package_id' => $selectedPackage->id, 'tab' => $key]) }}"
+                   class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition {{ $activeTab === $key ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 hover:bg-white hover:text-slate-900' }}">
+                    <x-icon :name="$tab['icon']" class="w-4 h-4 shrink-0" />
+                    <span>{{ $tab['label'] }}</span>
+                </a>
+            @endforeach
+        </div>
+
+        {{-- ================================================================
+             TAB 1: MATRIKS KEKURANGAN DOKUMEN & VAKSIN
+             ================================================================ --}}
+        @if ($activeTab === 'matrix')
+            <form method="POST" action="{{ route('operations.vaccines.save', $selectedPackage) }}" class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                @csrf
+                <div class="p-4 border-b border-slate-200 flex items-center justify-between gap-3">
+                    <div>
+                        <h2 class="font-bold text-slate-900 text-sm">Matriks Dokumen, Paspor (&lt; 6 Bln), &amp; Vaksin</h2>
+                        <p class="text-xs text-slate-500">Ubah status vaksin langsung di tabel lalu klik Simpan. Klik nama jemaah untuk melengkapi dokumen.</p>
+                    </div>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 inline-flex items-center gap-1.5 shrink-0">
+                        <x-icon name="check" class="w-4 h-4" />
+                        <span>Simpan</span>
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs text-left">
+                        <thead>
+                            <tr>
+                                <th class="px-3 py-3 text-center w-10">No</th>
+                                <th class="px-3 py-3 min-w-[175px]">Jemaah &amp; Usia</th>
+                                <th class="px-3 py-3 text-center">L/P</th>
+                                <th class="px-3 py-3 min-w-[125px]">Paspor (&ge; 6 Bln)</th>
+                                <th class="px-3 py-3 min-w-[225px]">Vaksin (Status / Exp / Dosis)</th>
+                                @foreach ($docItems as $doc)
+                                    <th class="px-2 py-3 text-center whitespace-nowrap" title="{{ $doc->name }}">{{ str_replace('DOC-', '', $doc->code) }}</th>
+                                @endforeach
+                                <th class="px-3 py-3">Warning</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            @forelse ($registrations as $idx => $reg)
+                                @php
+                                    $p = $reg->pilgrim;
+                                    $pp = $reg->passport ?? $p->activePassport;
+                                    $pStatus = $reg->passportValidityStatus();
+                                    $vStatus = $p->effectiveVaccineStatus($selectedPackage->departure_date);
+                                    $nameWarns = $reg->nameDiscrepancies();
+                                    $docMap = $reg->equipments->keyBy('equipment_item_id');
+                                @endphp
+                                <tr>
+                                    <td class="px-3 py-2.5 text-center font-mono text-slate-500">{{ $idx + 1 }}</td>
+                                    <td class="px-3 py-2.5">
+                                        <a href="{{ route('registrations.show', $reg) }}" class="font-bold text-slate-900 hover:text-emerald-700 block">
+                                            {{ $p->full_name }}
+                                        </a>
+                                        <div class="text-[11px] text-slate-500">
+                                            {{ ! is_null($p->age) ? $p->age . ' th' : 'Usia -' }}
+                                            @if ($reg->needs_wheelchair) • <span class="text-amber-700 font-semibold">Kursi Roda</span> @endif
+                                        </div>
+                                    </td>
+                                    <td class="px-3 py-2.5 text-center font-semibold">{{ $p->gender }}</td>
+                                    <td class="px-3 py-2.5">
+                                        @if ($pp)
+                                            <div class="font-mono font-semibold text-slate-800">{{ $pp->passport_number }}</div>
+                                            @if ($pStatus === 'valid')
+                                                <span class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-semibold">Aman ({{ $pp->expiry_date?->format('d/m/y') }})</span>
+                                            @elseif ($pStatus === 'expiring_soon')
+                                                <span class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-semibold">&lt; 6 Bln ({{ $pp->expiry_date?->format('d/m/y') }})</span>
+                                            @elseif ($pStatus === 'expired')
+                                                <span class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-semibold">Expired ({{ $pp->expiry_date?->format('d/m/y') }})</span>
+                                            @else
+                                                <span class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px]">Exp kosong</span>
+                                            @endif
+                                        @else
+                                            <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 text-[10px] font-semibold">Belum Ada</span>
+                                        @endif
+                                    </td>
+                                    <td class="px-3 py-2.5">
+                                        <div class="flex flex-col gap-1">
+                                            <div class="flex items-center gap-1.5">
+                                                <select name="vaccines[{{ $reg->id }}][vaccine_status]" class="px-2 py-1 rounded-lg border border-slate-300 text-[11px] font-semibold bg-white">
+                                                    <option value="belum" @selected($p->vaccine_status === 'belum')>Belum</option>
+                                                    <option value="aktif" @selected($p->vaccine_status === 'aktif')>Aktif</option>
+                                                    <option value="expired" @selected($p->vaccine_status === 'expired')>Expired</option>
+                                                </select>
+                                                <input type="date" name="vaccines[{{ $reg->id }}][vaccine_expiry_date]" value="{{ $p->vaccine_expiry_date?->format('Y-m-d') }}"
+                                                       title="Berlaku Sampai" class="px-2 py-1 rounded-lg border border-slate-300 text-[11px] bg-white">
+                                            </div>
+                                            <input type="text" name="vaccines[{{ $reg->id }}][vaccine_doses]" value="{{ $p->vaccine_doses }}" placeholder="Dosis / Jenis vaksin..."
+                                                   class="px-2 py-1 rounded-lg border border-slate-300 text-[11px] bg-white">
+                                        </div>
+                                    </td>
+                                    @foreach ($docItems as $doc)
+                                        @php $de = $docMap->get($doc->id); @endphp
+                                        <td class="px-2 py-2.5 text-center">
+                                            @if ($de && $de->is_submitted)
+                                                <span title="{{ $doc->name }}: Lengkap" class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 inline-flex items-center justify-center shrink-0">
+                                                    <x-icon name="check" class="w-3.5 h-3.5" />
+                                                </span>
+                                            @elseif ($de && $de->ownership === 'company')
+                                                <span title="{{ $doc->name }}: Diurus Perusahaan" class="w-6 h-6 rounded-lg bg-sky-100 text-sky-700 inline-flex items-center justify-center shrink-0">
+                                                    <x-icon name="clock" class="w-3.5 h-3.5" />
+                                                </span>
+                                            @else
+                                                <span title="{{ $doc->name }}: Belum diserahkan" class="w-6 h-6 rounded-lg bg-amber-100 text-amber-800 inline-flex items-center justify-center shrink-0">
+                                                    <x-icon name="x" class="w-3.5 h-3.5" />
+                                                </span>
+                                            @endif
+                                        </td>
+                                    @endforeach
+                                    <td class="px-3 py-2.5">
+                                        @if (! empty($nameWarns))
+                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold"
+                                                  title="{{ collect($nameWarns)->map(fn($w) => $w['source'] . ': ' . $w['printed_name'])->implode(' | ') }}">
+                                                <x-icon name="alert-triangle" class="w-3 h-3 shrink-0" /> Beda Nama
+                                            </span>
+                                        @elseif ($vStatus === 'expired')
+                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-semibold">Vaksin Exp</span>
+                                        @else
+                                            <span class="text-slate-400">-</span>
+                                        @endif
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="{{ 6 + $docItems->count() }}" class="px-4 py-10 text-center text-slate-500">Belum ada jemaah terdaftar di paket ini.</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+                <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center gap-4 text-[11px] text-slate-600">
+                    <span class="inline-flex items-center gap-1.5"><span class="w-4 h-4 rounded bg-emerald-100 text-emerald-700 inline-flex items-center justify-center"><x-icon name="check" class="w-3 h-3" /></span> Selesai</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="w-4 h-4 rounded bg-sky-100 text-sky-700 inline-flex items-center justify-center"><x-icon name="clock" class="w-3 h-3" /></span> Diurus Travel</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="w-4 h-4 rounded bg-amber-100 text-amber-800 inline-flex items-center justify-center"><x-icon name="x" class="w-3 h-3" /></span> Belum / Minta Jemaah</span>
+                </div>
+            </form>
+
+        {{-- ================================================================
+             TAB 2: ROOMING LIST & BLOCK SEAT PESAWAT
+             ================================================================ --}}
+        @elseif ($activeTab === 'room_seat')
+            <div class="grid grid-cols-1 xl:grid-cols-3 gap-5 items-start">
+                <form method="POST" action="{{ route('operations.room-seat.save', $selectedPackage) }}"
+                      class="xl:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                    @csrf
+                    <div class="p-4 border-b border-slate-200 flex items-center justify-between gap-3">
+                        <div>
+                            <h2 class="font-bold text-slate-900 text-sm">Rooming List &amp; Block Seat Pesawat</h2>
+                            <p class="text-xs text-slate-500">Keluarga (No. KK sama) otomatis berdekatan. <strong>Nomor Koper otomatis mengikuti Nomor Kamar.</strong></p>
+                        </div>
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 inline-flex items-center gap-1.5 shrink-0">
+                            <x-icon name="check" class="w-4 h-4" />
+                            <span>Simpan</span>
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-xs text-left">
+                            <thead>
+                                <tr>
+                                    <th class="px-3 py-3 text-center w-10">No</th>
+                                    <th class="px-3 py-3">Jemaah &amp; Keluarga</th>
+                                    <th class="px-3 py-3 text-center">L/P</th>
+                                    <th class="px-3 py-3">Tipe</th>
+                                    <th class="px-3 py-3 w-24">No. Kamar</th>
+                                    <th class="px-3 py-3 w-32">Hubungan</th>
+                                    <th class="px-3 py-3 w-24">No. Seat</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                @php $kkCounts = $registrations->map(fn ($r) => $r->pilgrim?->no_kk)->filter()->countBy(); @endphp
+                                @forelse ($registrations as $idx => $reg)
+                                    @php
+                                        $p = $reg->pilgrim;
+                                        $isFamilyGroup = $p->no_kk && ($kkCounts[$p->no_kk] ?? 0) > 1;
+                                    @endphp
+                                    <tr>
+                                        <td class="px-3 py-2.5 text-center font-mono text-slate-500">{{ $idx + 1 }}</td>
+                                        <td class="px-3 py-2.5">
+                                            <div class="font-bold text-slate-900">{{ $p->full_name }}</div>
+                                            <div class="text-[11px] text-slate-500 flex flex-wrap items-center gap-1.5 mt-0.5">
+                                                @if ($isFamilyGroup)
+                                                    <span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-mono font-semibold text-[10px]">KK: {{ substr($p->no_kk, -6) }}</span>
+                                                @endif
+                                                @if ($reg->mahrom_name)
+                                                    <span>Mahrom: {{ $reg->mahrom_name }}</span>
+                                                @endif
+                                            </div>
+                                        </td>
+                                        <td class="px-3 py-2.5 text-center font-semibold">{{ $p->gender }}</td>
+                                        <td class="px-3 py-2.5 uppercase font-semibold text-slate-700">{{ $reg->room_type }}</td>
+                                        <td class="px-3 py-2.5">
+                                            <input type="text" name="rows[{{ $reg->id }}][room_number]" value="{{ $reg->room_number }}" placeholder="101"
+                                                   class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-mono font-bold uppercase bg-white">
+                                        </td>
+                                        <td class="px-3 py-2.5">
+                                            <input type="text" name="rows[{{ $reg->id }}][seat_relation]" value="{{ $reg->seat_relation ?? ($reg->mahrom_relation ? strtoupper($reg->mahrom_relation) : ($isFamilyGroup ? 'KELUARGA' : 'SINGLE')) }}"
+                                                   class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs uppercase bg-white">
+                                        </td>
+                                        <td class="px-3 py-2.5">
+                                            <input type="text" name="rows[{{ $reg->id }}][seat_number]" value="{{ $reg->seat_number }}" placeholder="14A"
+                                                   class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-mono font-bold uppercase bg-white">
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="7" class="px-4 py-10 text-center text-slate-500">Belum ada jemaah terdaftar di paket ini.</td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </form>
+
+                <div class="xl:col-span-1 xl:sticky xl:top-20 bg-white rounded-2xl border border-slate-200 p-4 space-y-3 shadow-xs">
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-sm">Ringkasan Kamar ({{ $roomGroups->count() }})</h3>
+                        <p class="text-[11px] text-slate-500">Cetak PDF Roomlist &amp; Block Seat lewat tombol <strong>Cetak &amp; Export</strong> di kanan atas.</p>
+                    </div>
+                    <div class="space-y-2 max-h-[65vh] overflow-y-auto pr-1">
+                        @forelse ($roomGroups as $roomNo => $members)
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-mono font-bold text-xs text-emerald-700">KAMAR {{ $roomNo }}</span>
+                                    <span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[10px] font-bold">{{ $members->count() }} org</span>
+                                </div>
+                                <ul class="text-xs text-slate-700 space-y-0.5">
+                                    @foreach ($members as $m)
+                                        <li class="flex items-center justify-between gap-2">
+                                            <span class="truncate">{{ $m->pilgrim->full_name }}</span>
+                                            <span class="text-[10px] text-slate-400 shrink-0">{{ $m->pilgrim->gender }}</span>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @empty
+                            <div class="py-6 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl">
+                                Belum ada Nomor Kamar yang diisi.
+                            </div>
+                        @endforelse
+                    </div>
+                </div>
+            </div>
+
+        {{-- ================================================================
+             TAB 3: ID CARD KEMENHAJ & STIKER KOPER
+             ================================================================ --}}
+        @elseif ($activeTab === 'idcard')
+            <form method="POST" action="{{ route('operations.idcard-luggage.save', $selectedPackage) }}" class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                @csrf
+                <div class="p-4 border-b border-slate-200 flex items-center justify-between gap-3">
+                    <div>
+                        <h2 class="font-bold text-slate-900 text-sm">ID Card SISKOPATUH (Kemenhaj) &amp; Nomor Koper</h2>
+                        <p class="text-xs text-slate-500">
+                            Hotel: <strong>{{ $selectedPackage->hotel_makkah ?: '-' }}</strong> / <strong>{{ $selectedPackage->hotel_madinah ?: '-' }}</strong>
+                            • TL: <span class="font-mono">{{ $selectedPackage->tour_leader_phone ?: '-' }}</span>
+                            • Muthawif: <span class="font-mono">{{ $selectedPackage->muthawif_phone ?: '-' }}</span>
+                        </p>
+                    </div>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 inline-flex items-center gap-1.5 shrink-0">
+                        <x-icon name="check" class="w-4 h-4" />
+                        <span>Simpan</span>
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs text-left">
+                        <thead>
+                            <tr>
+                                <th class="px-3 py-3 text-center w-10">No</th>
+                                <th class="px-3 py-3">Nama Sesuai Paspor</th>
+                                <th class="px-3 py-3">No. Paspor</th>
+                                <th class="px-3 py-3 w-24">No. Kamar</th>
+                                <th class="px-3 py-3 w-32">No. Koper</th>
+                                <th class="px-3 py-3 w-48">ID SISKOPATUH / NPU</th>
+                                <th class="px-3 py-3 text-center w-16">Check</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            @forelse ($registrations as $idx => $reg)
+                                @php
+                                    $p = $reg->pilgrim;
+                                    $pp = $reg->passport ?? $p->activePassport;
+                                @endphp
+                                <tr>
+                                    <td class="px-3 py-2.5 text-center font-mono text-slate-500">{{ $idx + 1 }}</td>
+                                    <td class="px-3 py-2.5 font-bold text-slate-900 uppercase">{{ $pp?->passport_name ?: $p->full_name }}</td>
+                                    <td class="px-3 py-2.5 font-mono font-semibold text-slate-700">{{ $pp?->passport_number ?? '-' }}</td>
+                                    <td class="px-3 py-2.5 font-mono font-bold text-emerald-700">{{ $reg->room_number ?: '-' }}</td>
+                                    <td class="px-3 py-2.5">
+                                        <input type="text" name="rows[{{ $reg->id }}][luggage_number]" value="{{ $reg->luggage_number ?: $reg->room_number }}" placeholder="Ikut Kamar"
+                                               class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-mono font-bold uppercase bg-white">
+                                    </td>
+                                    <td class="px-3 py-2.5">
+                                        <input type="text" name="rows[{{ $reg->id }}][kemenhaj_id]" value="{{ $reg->kemenhaj_id }}" placeholder="ID dari Kemenhaj..."
+                                               class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-mono bg-white">
+                                    </td>
+                                    <td class="px-3 py-2.5 text-center">
+                                        <input type="checkbox" name="checked_ids[]" value="{{ $reg->id }}" @checked($reg->id_card_checked)
+                                               class="w-4 h-4 rounded border-slate-300 text-emerald-600">
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="7" class="px-4 py-10 text-center text-slate-500">Belum ada jemaah terdaftar di paket ini.</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </form>
+
+        {{-- ================================================================
+             TAB 4: PENGURUSAN PASPOR & MODAL CETAK SURAT (BERSIH & FOKUS)
+             ================================================================ --}}
+        @elseif ($activeTab === 'passport')
+            <div x-data="{
+                    printModal: false,
+                    targetRegId: null,
+                    targetName: '',
+                    targetNeedsNameAdd: false,
+                    targetIsMinor: false,
+                    showAdvanced: false,
+                    officeId: @js((string) ($immigrationOffices->first()?->id ?? '')),
+                    kemenagOffice: @js($letterDefaults['kemenag_office']),
+                    letterNoKemenag: '',
+                    letterNoKanim: '',
+                    letterNoSpjj: '',
+                    letterDate: @js(now()->format('Y-m-d')),
+                    proxyName: @js($letterDefaults['proxy_name']),
+                    proxyBirth: @js($letterDefaults['proxy_birth']),
+                    proxyAddress: @js($letterDefaults['proxy_address']),
+                    proxyNik: @js($letterDefaults['proxy_nik']),
+                    proxyPurpose: 'pengambilan paspor saya',
+                    openPrint(regId = null, name = '', needsNameAdd = false, isMinor = false) {
+                        this.targetRegId = regId;
+                        this.targetName = name;
+                        this.targetNeedsNameAdd = needsNameAdd;
+                        this.targetIsMinor = isMinor;
+                        this.printModal = true;
+                    },
+                    buildQuery() {
+                        const params = {
+                            immigration_office_id: this.officeId || '',
+                            kemenag_office: this.kemenagOffice || '',
+                            letter_no_kemenag: this.letterNoKemenag || '',
+                            letter_no_kanim: this.letterNoKanim || '',
+                            letter_no_spjj: this.letterNoSpjj || '',
+                            letter_date: this.letterDate || '',
+                            proxy_name: this.proxyName || '',
+                            proxy_birth: this.proxyBirth || '',
+                            proxy_address: this.proxyAddress || '',
+                            proxy_nik: this.proxyNik || '',
+                            proxy_purpose: this.proxyPurpose || 'pengambilan paspor saya',
+                        };
+                        if (this.targetRegId) params.registration_id = this.targetRegId;
+                        return '?' + new URLSearchParams(params).toString();
+                    }
+                 }">
+
+                <form method="POST" action="{{ route('operations.easy-passport.save', $selectedPackage) }}" class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                    @csrf
+                    <div class="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="font-bold text-slate-900 text-sm">Pengurusan Paspor &amp; Gelombang Easy Passport</h2>
+                            <p class="text-xs text-slate-500">Centang jemaah yang masuk gelombang Easy Passport, lalu klik <strong>Cetak Surat</strong> untuk cetak massal (atau klik ikon printer per baris untuk satuan).</p>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" @click="openPrint(null, '')"
+                                    class="px-3.5 py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold hover:bg-slate-900 inline-flex items-center gap-1.5">
+                                <x-icon name="printer" class="w-4 h-4 shrink-0" />
+                                <span>Cetak Surat</span>
+                            </button>
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 inline-flex items-center gap-1.5">
+                                <x-icon name="check" class="w-4 h-4 shrink-0" />
+                                <span>Simpan ({{ $stats['easy_passport'] }})</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-xs text-left">
+                            <thead>
+                                <tr>
+                                    <th class="px-3 py-3 text-center w-14">Easy PP</th>
+                                    <th class="px-3 py-3">Nama Jemaah &amp; NIK</th>
+                                    <th class="px-3 py-3">Pengurusan</th>
+                                    <th class="px-3 py-3">No. Paspor &amp; Exp</th>
+                                    <th class="px-3 py-3">Kelayakan (&ge; 6 Bln)</th>
+                                    <th class="px-3 py-3 text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                @forelse ($registrations as $reg)
+                                    @php
+                                        $p = $reg->pilgrim;
+                                        $pp = $reg->passport ?? $p->activePassport;
+                                        $pStatus = $reg->passportValidityStatus();
+                                        $passportDoc = $reg->equipments->first(fn ($e) => $e->equipmentItem?->code === 'DOC-PASPOR');
+                                        $wordCount = count(array_filter(preg_split('/\s+/', trim((string) $p->full_name))));
+                                        $needsNameAdd = $wordCount < 3;
+                                        $isMinor = ! is_null($p->age) && $p->age <= 17;
+                                    @endphp
+                                    <tr>
+                                        <td class="px-3 py-2.5 text-center">
+                                            <input type="checkbox" name="easy_ids[]" value="{{ $reg->id }}" @checked($reg->easy_passport_batch)
+                                                   class="w-4 h-4 rounded border-slate-300 text-emerald-600">
+                                        </td>
+                                        <td class="px-3 py-2.5">
+                                            <div class="flex items-center gap-1.5 flex-wrap">
+                                                <span class="font-bold text-slate-900">{{ $p->full_name }}</span>
+                                                @if ($needsNameAdd)
+                                                    <span title="Nama kurang dari 3 suku kata — perlu Surat Penambahan Nama (Bin/Binti)"
+                                                          class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-bold">&lt; 3 Kata</span>
+                                                @endif
+                                                @if ($isMinor)
+                                                    <span title="Usia <= 17 tahun — perlu Surat Pernyataan Orang Tua"
+                                                          class="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 text-[10px] font-bold">Anak &le;17 th</span>
+                                                @endif
+                                            </div>
+                                            <div class="font-mono text-[11px] text-slate-500">
+                                                {{ $p->nik }}
+                                                @if ($reg->passport_letter_seq)
+                                                    • <span class="text-emerald-700 font-semibold">No. Surat #{{ $reg->passport_letter_seq }}</span>
+                                                @endif
+                                            </div>
+                                        </td>
+                                        <td class="px-3 py-2.5">
+                                            @if ($passportDoc)
+                                                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold {{ $passportDoc->ownership === 'company' ? 'bg-sky-50 text-sky-700' : 'bg-slate-100 text-slate-600' }}">
+                                                    {{ $passportDoc->ownership === 'company' ? 'Diurus Travel' : 'Sudah Punya' }}
+                                                </span>
+                                            @else
+                                                <span class="text-slate-400">-</span>
+                                            @endif
+                                        </td>
+                                        <td class="px-3 py-2.5 font-mono">
+                                            @if ($pp)
+                                                <div class="font-bold text-slate-800">{{ $pp->passport_number }}</div>
+                                                <div class="text-[11px] text-slate-500">Exp: {{ $pp->expiry_date?->format('d M Y') ?? '-' }}</div>
+                                            @else
+                                                <span class="text-slate-400 italic">Belum ada</span>
+                                            @endif
+                                        </td>
+                                        <td class="px-3 py-2.5">
+                                            @if ($pStatus === 'valid')
+                                                <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">Valid (&ge; 6 Bln)</span>
+                                            @elseif ($pStatus === 'expiring_soon')
+                                                <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">&lt; 6 Bulan</span>
+                                            @elseif ($pStatus === 'expired')
+                                                <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-bold">Expired</span>
+                                            @elseif ($pStatus === 'missing')
+                                                <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">Buat Baru</span>
+                                            @else
+                                                <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px]">Exp Kosong</span>
+                                            @endif
+                                        </td>
+                                        <td class="px-3 py-2.5 text-right whitespace-nowrap">
+                                            <div class="inline-flex items-center gap-1.5">
+                                                <button type="button" @click="openPrint({{ $reg->id }}, @js($p->full_name), {{ $needsNameAdd ? 'true' : 'false' }}, {{ $isMinor ? 'true' : 'false' }})" title="Cetak Surat Paspor Jemaah Ini"
+                                                        class="w-8 h-8 rounded-lg bg-slate-800 text-white inline-flex items-center justify-center hover:bg-slate-900 shrink-0">
+                                                    <x-icon name="printer" class="w-4 h-4" />
+                                                </button>
+                                                <a href="{{ route('registrations.show', $reg) }}" title="Input / Tautkan Paspor"
+                                                   class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 inline-flex items-center justify-center hover:bg-emerald-100 shrink-0">
+                                                    <x-icon name="id-card" class="w-4 h-4" />
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="6" class="px-4 py-10 text-center text-slate-500">Belum ada jemaah terdaftar di paket ini.</td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </form>
+
+                {{-- Modal Cetak Surat Paspor (Rapi, Satu Pintu untuk Satuan & Massal) --}}
+                <div x-show="printModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+                    <div @click.away="printModal = false" class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <h3 class="text-base font-bold text-slate-900">Cetak Surat Pengurusan Paspor</h3>
+                                <p class="text-xs text-slate-500 mt-0.5"
+                                   x-text="targetRegId ? ('Mode Satuan: ' + targetName) : 'Mode Massal: Jemaah yang dicentang Easy PP (atau semua jemaah paket)'"></p>
+                            </div>
+                            <button type="button" @click="printModal = false" title="Tutup" class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 inline-flex items-center justify-center shrink-0">
+                                <x-icon name="x" class="w-4 h-4" />
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Kantor Imigrasi Tujuan (Kanim)</label>
+                                <select x-model="officeId" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                                    @foreach ($immigrationOffices as $off)
+                                        <option value="{{ $off->id }}">{{ $off->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Surat</label>
+                                <input type="date" x-model="letterDate" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Kemenag Kab/Kota</label>
+                                <input type="text" x-model="kemenagOffice" placeholder="Sesuai Pengaturan..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                            </div>
+                        </div>
+
+                        {{-- Opsi Lanjutan (Tersembunyi default karena sudah otomatis dari Pengaturan) --}}
+                        <div>
+                            <button type="button" @click="showAdvanced = !showAdvanced" class="text-xs font-semibold text-emerald-700 hover:underline inline-flex items-center gap-1">
+                                <x-icon name="chevron-right" class="w-3.5 h-3.5 transition-transform" ::class="showAdvanced ? 'rotate-90' : ''" />
+                                <span x-text="showAdvanced ? 'Sembunyikan No. Surat Manual & Penerima Kuasa' : 'Ubah No. Surat Manual / Penerima Kuasa (opsional)'"></span>
+                            </button>
+
+                            <div x-show="showAdvanced" x-cloak class="mt-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                                <div class="grid grid-cols-3 gap-2">
+                                    <input type="text" x-model="letterNoKemenag" placeholder="No. Kemenag (auto)" class="px-2 py-1.5 rounded-lg border border-slate-300 text-[11px] bg-white">
+                                    <input type="text" x-model="letterNoKanim" placeholder="No. Kanim (auto)" class="px-2 py-1.5 rounded-lg border border-slate-300 text-[11px] bg-white">
+                                    <input type="text" x-model="letterNoSpjj" placeholder="No. SPJJ (auto)" class="px-2 py-1.5 rounded-lg border border-slate-300 text-[11px] bg-white">
+                                </div>
+                                <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-200">
+                                    <input type="text" x-model="proxyName" placeholder="Nama Penerima Kuasa" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-[11px] bg-white">
+                                    <input type="text" x-model="proxyNik" placeholder="NIK Penerima Kuasa" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-[11px] font-mono bg-white">
+                                    <input type="text" x-model="proxyBirth" placeholder="TTL Penerima Kuasa" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-[11px] bg-white">
+                                    <input type="text" x-model="proxyAddress" placeholder="Alamat Penerima Kuasa" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-[11px] bg-white">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-slate-100">
+                            <a :href="'{{ route('print.ops.rekom-passport.pdf', $selectedPackage) }}' + buildQuery()" target="_blank"
+                               class="p-3 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 transition flex items-center gap-2.5">
+                                <x-icon name="file-text" class="w-4 h-4 shrink-0" />
+                                <div class="min-w-0">
+                                    <div class="text-xs font-bold">Rekom Paspor (3 Hal)</div>
+                                    <div class="text-[10px] opacity-90">Kemenag + Kanim + SPJJ</div>
+                                </div>
+                            </a>
+                            <a :href="'{{ route('print.ops.surat-kuasa.pdf', $selectedPackage) }}' + buildQuery()" target="_blank"
+                               class="p-3 rounded-xl border border-slate-300 text-slate-800 hover:bg-slate-50 transition flex items-center gap-2.5">
+                                <x-icon name="printer" class="w-4 h-4 shrink-0 text-emerald-600" />
+                                <div class="min-w-0">
+                                    <div class="text-xs font-bold">Surat Kuasa</div>
+                                    <div class="text-[10px] text-slate-500">Pengambilan Paspor</div>
+                                </div>
+                            </a>
+                            <a :href="'{{ route('print.ops.surat-pernyataan.pdf', $selectedPackage) }}' + buildQuery()" target="_blank"
+                               class="p-3 rounded-xl border border-slate-300 text-slate-800 hover:bg-slate-50 transition flex items-center gap-2.5">
+                                <x-icon name="file-check" class="w-4 h-4 shrink-0 text-emerald-600" />
+                                <div class="min-w-0">
+                                    <div class="text-xs font-bold">Surat Pernyataan</div>
+                                    <div class="text-[10px] text-slate-500">Pembuatan Paspor</div>
+                                </div>
+                            </a>
+                            <a x-show="!targetRegId" :href="'{{ route('print.ops.easy-passport.pdf', $selectedPackage) }}' + buildQuery()" target="_blank"
+                               class="p-3 rounded-xl border border-slate-300 text-slate-800 hover:bg-slate-50 transition flex items-center gap-2.5">
+                                <x-icon name="clipboard-list" class="w-4 h-4 shrink-0 text-emerald-600" />
+                                <div class="min-w-0">
+                                    <div class="text-xs font-bold">Daftar Easy Passport</div>
+                                    <div class="text-[10px] text-slate-500">Pengajuan Kolektif</div>
+                                </div>
+                            </a>
+                            <a :href="'{{ route('print.ops.surat-penambahan-nama.pdf', $selectedPackage) }}' + buildQuery()" target="_blank"
+                               class="p-3 rounded-xl border transition flex items-center gap-2.5"
+                               :class="targetNeedsNameAdd ? 'border-indigo-400 bg-indigo-50 text-indigo-900' : 'border-slate-300 text-slate-800 hover:bg-slate-50'">
+                                <x-icon name="file-text" class="w-4 h-4 shrink-0 text-indigo-600" />
+                                <div class="min-w-0">
+                                    <div class="text-xs font-bold flex items-center gap-1.5">
+                                        <span>Penambahan Nama</span>
+                                        <span x-show="targetNeedsNameAdd" x-cloak class="px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[9px]">Perlu</span>
+                                    </div>
+                                    <div class="text-[10px] text-slate-500">Khusus &lt; 3 Kata (Bin/Binti)</div>
+                                </div>
+                            </a>
+                            <a :href="'{{ route('print.ops.surat-orang-tua.pdf', $selectedPackage) }}' + buildQuery()" target="_blank"
+                               class="p-3 rounded-xl border transition flex items-center gap-2.5"
+                               :class="targetIsMinor ? 'border-sky-400 bg-sky-50 text-sky-900' : 'border-slate-300 text-slate-800 hover:bg-slate-50'">
+                                <x-icon name="users" class="w-4 h-4 shrink-0 text-sky-600" />
+                                <div class="min-w-0">
+                                    <div class="text-xs font-bold flex items-center gap-1.5">
+                                        <span>Pernyataan Orang Tua</span>
+                                        <span x-show="targetIsMinor" x-cloak class="px-1.5 py-0.5 rounded bg-sky-600 text-white text-[9px]">Perlu</span>
+                                    </div>
+                                    <div class="text-[10px] text-slate-500">Khusus Anak &le; 17 Tahun</div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @endif
+    @endif
+</div>
+@endsection

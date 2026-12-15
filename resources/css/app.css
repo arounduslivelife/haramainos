@@ -1,0 +1,331 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+/* ==========================================================================
+   HarmainOS Ergonomic Light Mode (Terang Adem & Kontras Jelas)
+   ========================================================================== */
+body {
+    background-color: #eaeff5;
+    color: #1e293b;
+}
+
+/* Angka selalu lurus sejajar vertikal */
+table, .font-mono {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Kartu & panel lebih tegas terangkat dari canvas */
+main .bg-white {
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.03);
+}
+
+main .border-slate-200 {
+    border-color: #d5dfea;
+}
+
+/* Input, select, textarea lebih mudah dibedakan dari kartu putih */
+main input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='hidden']):not([type='submit']):not([type='button']),
+main select,
+main textarea {
+    background-color: #f8fafc;
+    border-color: #c7d2df;
+    transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+main input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='hidden']):not([type='submit']):not([type='button']):focus,
+main select:focus,
+main textarea:focus {
+    background-color: #ffffff;
+    border-color: #059669;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+    outline: none;
+}
+
+/* Tabel lebih nyaman dibaca lama (header tegas + zebra striping lembut) */
+main table thead {
+    background-color: #e6edf5 !important;
+    color: #334155 !important;
+    border-bottom: 1px solid #cbd5e1;
+}
+
+main table thead th {
+    color: #334155;
+    font-weight: 700;
+}
+
+main table tbody tr:nth-child(even) {
+    background-color: #f8fafc;
+}
+
+main table tbody tr:hover {
+    background-color: #ecfdf5 !important;
+}
+
+/* Scrollbar halus */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(100, 116, 139, 0.3);
+    border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(100, 116, 139, 0.5);
+}
+
+/* ==========================================================================
+   HarmainOS Proportional Dark Mode (Deep Slate Navy — Adem & Tidak Silau)
+   ========================================================================== */
+html.dark {
+    color-scheme: dark;
+}
+
+html.dark body {
+    background-color: #0b1120 !important;
+    color: #e2e8f0 !important;
+}
+
+/* Topbar & Mobile Bottom Nav */
+html.dark header.bg-white\/90,
+html.dark nav.bg-white {
+    background-color: rgba(15, 23, 42, 0.94) !important;
+    border-color: #1e2d45 !important;
+}
+
+/* Kartu utama & modal */
+html.dark .bg-white {
+    background-color: #131d31 !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+/* Sub-panel / inset surfaces */
+html.dark .bg-slate-50,
+html.dark .bg-slate-50\/70,
+html.dark .bg-slate-50\/80 {
+    background-color: #18253d !important;
+}
+
+html.dark .bg-slate-100 {
+    background-color: #1f2f4a !important;
+}
+
+/* Kartu ringkasan yang memang gelap di light mode tetap kontras elegan */
+html.dark .bg-slate-900,
+html.dark .bg-slate-800 {
+    background-color: #09101f !important;
+    border: 1px solid #243652;
+}
+
+/* Borders & Dividers */
+html.dark .border-slate-100 {
+    border-color: #1d2b44 !important;
+}
+
+html.dark .border-slate-200 {
+    border-color: #253652 !important;
+}
+
+html.dark .border-slate-300 {
+    border-color: #334869 !important;
+}
+
+html.dark .divide-slate-100 > :not(:last-child),
+html.dark .divide-slate-200 > :not(:last-child) {
+    border-color: #1f2e48 !important;
+}
+
+/* Hierarki Teks Proporsional */
+html.dark .text-slate-900 {
+    color: #f1f5f9 !important;
+}
+
+html.dark .text-slate-800 {
+    color: #e2e8f0 !important;
+}
+
+html.dark .text-slate-700 {
+    color: #cbd5e1 !important;
+}
+
+html.dark .text-slate-600 {
+    color: #94a3b8 !important;
+}
+
+html.dark .text-slate-500 {
+    color: #8496ae !important;
+}
+
+html.dark .text-slate-400 {
+    color: #6e829c !important;
+}
+
+/* Input, Select, Textarea di Dark Mode */
+html.dark main input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='hidden']):not([type='submit']):not([type='button']),
+html.dark main select,
+html.dark main textarea {
+    background-color: #0c1424 !important;
+    border-color: #314461 !important;
+    color: #f1f5f9 !important;
+}
+
+html.dark main input::placeholder,
+html.dark main textarea::placeholder {
+    color: #64748b !important;
+}
+
+html.dark main input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='hidden']):not([type='submit']):not([type='button']):focus,
+html.dark main select:focus,
+html.dark main textarea:focus {
+    background-color: #0f192d !important;
+    border-color: #10b981 !important;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22) !important;
+}
+
+html.dark main select option {
+    background-color: #131d31;
+    color: #f1f5f9;
+}
+
+/* Tabel di Dark Mode */
+html.dark main table thead {
+    background-color: #18253d !important;
+    border-bottom-color: #263856 !important;
+}
+
+html.dark main table thead th {
+    color: #cbd5e1 !important;
+}
+
+html.dark main table tbody tr:nth-child(even) {
+    background-color: rgba(255, 255, 255, 0.024) !important;
+}
+
+html.dark main table tbody tr:hover {
+    background-color: rgba(16, 185, 129, 0.09) !important;
+}
+
+/* Hover States di Dark Mode (anti flash putih) */
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-slate-50\/70:hover,
+html.dark .hover\:bg-slate-100:hover {
+    background-color: #1e2e49 !important;
+}
+
+html.dark .hover\:bg-emerald-50:hover,
+html.dark .hover\:bg-emerald-50\/20:hover,
+html.dark .hover\:bg-emerald-100:hover {
+    background-color: rgba(16, 185, 129, 0.16) !important;
+}
+
+html.dark .hover\:bg-rose-50:hover,
+html.dark .hover\:bg-rose-100:hover {
+    background-color: rgba(244, 63, 94, 0.18) !important;
+}
+
+html.dark .hover\:bg-amber-50:hover,
+html.dark .hover\:bg-amber-100:hover {
+    background-color: rgba(245, 158, 11, 0.18) !important;
+}
+
+/* Semantic Tints & Badges di Dark Mode (Emerald, Amber, Rose, Sky, Indigo) */
+html.dark .bg-emerald-50,
+html.dark .bg-emerald-50\/40,
+html.dark .bg-emerald-50\/50 {
+    background-color: rgba(16, 185, 129, 0.13) !important;
+}
+html.dark .bg-emerald-100 {
+    background-color: rgba(16, 185, 129, 0.22) !important;
+}
+html.dark .border-emerald-200,
+html.dark .border-emerald-300 {
+    border-color: rgba(16, 185, 129, 0.35) !important;
+}
+html.dark .text-emerald-700,
+html.dark .text-emerald-800,
+html.dark .text-emerald-900 {
+    color: #6ee7b7 !important;
+}
+
+html.dark .bg-amber-50,
+html.dark .bg-amber-50\/50,
+html.dark .bg-amber-50\/60 {
+    background-color: rgba(245, 158, 11, 0.13) !important;
+}
+html.dark .bg-amber-100 {
+    background-color: rgba(245, 158, 11, 0.22) !important;
+}
+html.dark .border-amber-200,
+html.dark .border-amber-300 {
+    border-color: rgba(245, 158, 11, 0.35) !important;
+}
+html.dark .text-amber-700,
+html.dark .text-amber-800,
+html.dark .text-amber-900 {
+    color: #fcd34d !important;
+}
+
+html.dark .bg-rose-50,
+html.dark .bg-rose-50\/40 {
+    background-color: rgba(244, 63, 94, 0.13) !important;
+}
+html.dark .bg-rose-100 {
+    background-color: rgba(244, 63, 94, 0.22) !important;
+}
+html.dark .border-rose-200,
+html.dark .border-rose-300 {
+    border-color: rgba(244, 63, 94, 0.38) !important;
+}
+html.dark .text-rose-600,
+html.dark .text-rose-700,
+html.dark .text-rose-800,
+html.dark .text-rose-900 {
+    color: #fda4af !important;
+}
+
+html.dark .bg-sky-50,
+html.dark .bg-blue-50 {
+    background-color: rgba(14, 165, 233, 0.13) !important;
+}
+html.dark .bg-sky-100,
+html.dark .bg-blue-100 {
+    background-color: rgba(14, 165, 233, 0.22) !important;
+}
+html.dark .border-sky-200,
+html.dark .border-blue-200 {
+    border-color: rgba(14, 165, 233, 0.35) !important;
+}
+html.dark .text-sky-700,
+html.dark .text-sky-800,
+html.dark .text-blue-700,
+html.dark .text-blue-800 {
+    color: #7dd3fc !important;
+}
+
+html.dark .bg-indigo-50,
+html.dark .bg-purple-50 {
+    background-color: rgba(99, 102, 241, 0.14) !important;
+}
+html.dark .border-indigo-200,
+html.dark .border-purple-200 {
+    border-color: rgba(99, 102, 241, 0.35) !important;
+}
+html.dark .text-indigo-700,
+html.dark .text-indigo-800,
+html.dark .text-purple-700,
+html.dark .text-purple-800 {
+    color: #a5b4fc !important;
+}
