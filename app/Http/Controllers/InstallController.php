@@ -98,9 +98,11 @@ class InstallController extends Controller
         ]);
 
         try {
-            // 1. Write .env
+            // 1. Write .env (production-ready)
             EnvWriter::update([
                 'APP_NAME' => $validated['travel_name'],
+                'APP_ENV' => 'production',
+                'APP_DEBUG' => 'false',
                 'APP_URL' => rtrim($validated['app_url'], '/'),
                 'APP_LOCALE' => 'id',
                 'DB_CONNECTION' => $validated['db_connection'],
@@ -141,7 +143,17 @@ class InstallController extends Controller
                 'admin_password' => $validated['admin_password'],
             ]);
 
-            // 5. Log installation activity
+            // 5. Pastikan symlink storage/public tersedia & bersihkan cache
+            try {
+                if (! file_exists(public_path('storage'))) {
+                    Artisan::call('storage:link');
+                }
+                Artisan::call('optimize:clear');
+            } catch (Throwable) {
+                // Abaikan jika symlink sudah ada atau tidak didukung host
+            }
+
+            // 6. Log installation activity
             $admin = \App\Models\User::where('email', $validated['admin_email'])->first();
             ActivityLogger::log(
                 action: 'install',

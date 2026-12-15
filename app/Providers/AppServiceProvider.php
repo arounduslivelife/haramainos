@@ -20,7 +20,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        if (str_contains(request()->getHttpHost(), 'trycloudflare.com')) {
+        if (
+            str_starts_with((string) config('app.url'), 'https://')
+            || str_contains(request()->getHttpHost(), 'trycloudflare.com')
+        ) {
             URL::forceScheme('https');
         }
     }

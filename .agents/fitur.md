@@ -12,8 +12,9 @@ Dokumen ini merinci seluruh fitur yang tersedia pada setiap halaman di aplikasi 
 
 ### 1.1 Web Installer (`/install`)
 - Uji koneksi database MySQL/MariaDB secara langsung sebelum instalasi.
-- Input identitas awal travel (nama travel, email admin, password admin).
-- Menjalankan migrasi database, seeding data master awal (COA, Metode Bayar, Jenis Biaya, 18 Item Perlengkapan Default, 7 Dokumen, 3 Kantor Imigrasi Default), serta membuat penanda `storage/installed`.
+- Input identitas awal travel (nama travel, URL domain HTTPS, email admin, password admin).
+- Otomatis menulis `.env` mode produksi (`APP_ENV=production`, `APP_DEBUG=false`), membuat `storage:link`, membersihkan cache, menjalankan migrasi database, seeding **hanya data default** (COA, Metode Bayar, Jenis Biaya, 18 Item Perlengkapan Default, 7 Dokumen, 3 Kantor Imigrasi Default), serta membuat file kunci `storage/installed`.
+- Dilengkapi script `setup-aapanel.sh` dan panduan [PANDUAN_INSTALL_AAPANEL.md](./PANDUAN_INSTALL_AAPANEL.md) khusus VPS aaPanel (Apache + SSL).
 
 ### 1.2 Halaman Login (`/login`)
 - Menampilkan logo & nama perusahaan dinamis dari Pengaturan (`<x-company-logo />`).
