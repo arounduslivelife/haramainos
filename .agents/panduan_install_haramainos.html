@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panduan Teknis Instalasi HaramainOS — VPS aaPanel (Apache + SSL)</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --accent: #059669;
+    --accent-soft: #ecfdf5;
+    --warn-bg: #fffbeb;
+    --warn-border: #fcd34d;
+    --warn-text: #92400e;
+    --danger-bg: #fff1f2;
+    --danger-border: #fecdd3;
+    --danger-text: #9f1239;
+    --sidebar: #0f172a;
+    --code-bg: #0f172a;
+    --code-text: #e2e8f0;
+  }
+  body.dark {
+    --bg: #0b1120;
+    --card: #111827;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --border: #1e293b;
+    --accent-soft: rgba(16, 185, 129, 0.14);
+    --warn-bg: rgba(245, 158, 11, 0.12);
+    --warn-border: rgba(245, 158, 11, 0.35);
+    --warn-text: #fde68a;
+    --danger-bg: rgba(244, 63, 94, 0.12);
+    --danger-border: rgba(244, 63, 94, 0.35);
+    --danger-text: #fecdd3;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    display: flex;
+    min-height: 100vh;
+  }
+  aside {
+    width: 290px;
+    background: var(--sidebar);
+    color: #cbd5e1;
+    padding: 20px 16px;
+    position: fixed;
+    inset: 0 auto 0 0;
+    overflow-y: auto;
+    border-right: 1px solid #1e293b;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid #1e293b; }
+  .logo-box { width: 38px; height: 38px; border-radius: 10px; background: #059669; color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .brand-title { color: #fff; font-weight: 700; font-size: 15px; line-height: 1.2; }
+  .brand-sub { color: #34d399; font-size: 11px; }
+  .domain-box { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 10px 12px; }
+  .domain-box label { display: block; font-size: 11px; font-weight: 600; color: #94a3b8; margin-bottom: 6px; text-transform: uppercase; letter-spacing: .04em; }
+  .domain-box input { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-family: ui-monospace, monospace; font-size: 12px; outline: none; }
+  .domain-box input:focus { border-color: #10b981; }
+  .domain-hint { font-size: 10.5px; color: #94a3b8; margin-top: 6px; line-height: 1.4; }
+  nav { display: flex; flex-direction: column; gap: 4px; }
+  nav a { color: #cbd5e1; text-decoration: none; padding: 8px 11px; border-radius: 9px; font-size: 13px; font-weight: 500; transition: background .15s; }
+  nav a:hover, nav a.active { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
+  main { margin-left: 290px; flex: 1; padding: 28px 34px 72px; max-width: 1060px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
+  .topbar h1 { margin: 0; font-size: 24px; }
+  .btn-group { display: flex; gap: 8px; }
+  .btn { border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 8px 14px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  section { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px 24px; margin-bottom: 20px; }
+  section h2 { margin: 0 0 8px; font-size: 18px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  section h3 { margin: 18px 0 8px; font-size: 14.5px; color: var(--text); }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--accent-soft); color: var(--accent); }
+  .code-wrap { position: relative; margin: 10px 0 14px; }
+  pre { background: var(--code-bg); color: var(--code-text); padding: 14px 16px; border-radius: 12px; overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; line-height: 1.55; margin: 0; border: 1px solid #1e293b; }
+  .copy-btn { position: absolute; top: 8px; right: 8px; background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 7px; padding: 4px 10px; font-size: 11px; font-weight: 600; cursor: pointer; }
+  .copy-btn:hover { background: #059669; border-color: #059669; color: #fff; }
+  .alert { padding: 13px 15px; border-radius: 12px; font-size: 13px; margin: 12px 0; border: 1px solid; }
+  .alert-warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+  .alert-danger { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-text); }
+  .alert-ok { background: var(--accent-soft); border-color: rgba(5,150,105,0.3); color: var(--text); }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 13px; }
+  th, td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; vertical-align: top; }
+  th { background: var(--bg); font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); }
+  ol, ul { padding-left: 20px; margin: 8px 0; }
+  li { margin-bottom: 6px; font-size: 14px; }
+  code.inline { font-family: ui-monospace, monospace; font-size: 12px; background: var(--bg); border: 1px solid var(--border); padding: 1px 6px; border-radius: 5px; }
+  .check-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; background: var(--bg); font-size: 13.5px; cursor: pointer; }
+  .check-item input { margin-top: 4px; width: 16px; height: 16px; accent-color: #059669; flex-shrink: 0; }
+  @media (max-width: 880px) {
+    aside { position: static; width: 100%; height: auto; }
+    body { flex-direction: column; }
+    main { margin-left: 0; padding: 18px; }
+  }
+  @media print {
+    aside, .btn-group, .copy-btn { display: none !important; }
+    main { margin: 0; max-width: none; padding: 0; }
+    section { break-inside: avoid; border: 1px solid #cbd5e1; }
+  }
+</style>
+</head>
+<body>
+
+<aside>
+  <div class="brand">
+    <div class="logo-box">H</div>
+    <div>
+      <div class="brand-title">HaramainOS Deploy</div>
+      <div class="brand-sub">SOP Teknis VPS aaPanel (Apache)</div>
+    </div>
+  </div>
+
+  <div class="domain-box">
+    <label for="domainInput">Domain Klien (Auto-Isi Perintah)</label>
+    <input id="domainInput" type="text" value="app.travelklien.com" placeholder="misal: udtour.udtsgroup.id">
+    <div class="domain-hint">Ketik domain klien di sini — seluruh perintah bash di halaman ini otomatis menyesuaikan!</div>
+  </div>
+
+  <nav id="navList">
+    <a href="#prasyarat">0. Spesifikasi &amp; Prasyarat</a>
+    <a href="#tahap1">1. Swap 2GB, PHP 8.3 &amp; Composer</a>
+    <a href="#tahap2">2. Website, DB, SSL &amp; Apache</a>
+    <a href="#tahap3">3. Clone &amp; Script Setup</a>
+    <a href="#tahap4">4. Web Installer (/install)</a>
+    <a href="#troubleshooting">5. Kamus Antisipasi &amp; Solusi</a>
+    <a href="#checklist">6. Checklist Serah Terima Klien</a>
+  </nav>
+</aside>
+
+<main>
+  <div class="topbar">
+    <div>
+      <h1>Panduan Teknis Instalasi HaramainOS</h1>
+      <div style="font-size:13px; color:var(--muted);">SOP Deployment Teruji untuk VPS aaPanel + Apache + Domain + SSL + Database (Hanya Data Default)</div>
+    </div>
+    <div class="btn-group">
+      <button class="btn" onclick="document.body.classList.toggle('dark')">Mode Gelap / Terang</button>
+      <button class="btn btn-primary" onclick="window.print()">Cetak / Simpan PDF</button>
+    </div>
+  </div>
+
+  <!-- 0. PRASYARAT -->
+  <section id="prasyarat">
+    <h2><span class="badge">Tahap 0</span> Spesifikasi Minimum &amp; Prasyarat VPS</h2>
+    <table>
+      <thead>
+        <tr><th>Komponen</th><th>Kebutuhan Minimum</th><th>Catatan Teknis</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>RAM + Swap</strong></td><td>RAM ≥ 1 GB + <strong>Swap 2 GB (Wajib)</strong></td><td>Swap wajib dibuat sebelum compile ekstensi PHP <code class="inline">fileinfo</code> agar tidak terjadi OOM/hang.</td></tr>
+        <tr><td><strong>Web Server</strong></td><td>Apache 2.4 (<code class="inline">mod_rewrite</code> aktif)</td><td>File <code class="inline">public/.htaccess</code> sudah otomatis menangani routing web &amp; header API <code class="inline">Authorization: Bearer</code>.</td></tr>
+        <tr><td><strong>PHP</strong></td><td>PHP 8.2 / <strong>8.3</strong></td><td>Ekstensi wajib: <code class="inline">pdo_mysql</code>, <code class="inline">mbstring</code>, <code class="inline">fileinfo</code>, <code class="inline">openssl</code>, <code class="inline">tokenizer</code>, <code class="inline">ctype</code>, <code class="inline">json</code>, <code class="inline">xml</code>, <code class="inline">zip</code>, <code class="inline">curl</code>.</td></tr>
+        <tr><td><strong>Composer</strong></td><td><strong>Versi ≥ 2.2</strong> (terbaru)</td><td>Wajib untuk Laravel 12. Node.js/npm <strong>tidak diperlukan</strong> karena <code class="inline">public/build/</code> sudah tersedia.</td></tr>
+        <tr><td><strong>Database &amp; SSL</strong></td><td>MariaDB 10.6+ / MySQL 8.0+ &amp; HTTPS</td><td>1 database kosong per klien + SSL Let's Encrypt aktif (wajib untuk kamera OCR &amp; API).</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 1. SWAP, PHP, COMPOSER -->
+  <section id="tahap1">
+    <h2><span class="badge">Tahap 1</span> Persiapan Server: Swap 2 GB, PHP 8.3 &amp; Composer</h2>
+
+    <h3>1.1 Buat Swap 2 GB Dulu (Langsung Aktif, Tanpa Restart VPS)</h3>
+    <p style="font-size:13.5px; margin:4px 0;">Cek RAM &amp; Swap dengan <code class="inline">free -h</code>. Jika kolom Swap masih <code class="inline">0B</code>, jalankan:</p>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="copyCode(this)">Salin</button>
+      <pre data-tpl="free -h
+
+# Jika Swap masih 0B, buat Swap 2 GB (langsung aktif tanpa restart VPS):
+sudo fallocate -l 2G /swapfile
+sudo chmod 600 /swapfile
+sudo mkswap /swapfile
+sudo swapon /swapfile
+echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+free -h"></pre>
+    </div>
+
+    <div class="alert alert-danger">
+      <strong>Antisipasi Darurat (Jika VPS/aaPanel Sempat Hang Saat Compile <code class="inline">fileinfo</code>):</strong><br>
+      Compile <code class="inline">fileinfo</code> memakan ~1,5 GB RAM. Jika terlanjur dijalankan tanpa Swap dan aaPanel/website berhenti, pulihkan <strong>tanpa restart VPS</strong>:
+      <div class="code-wrap" style="margin-top:8px;">
+        <button class="copy-btn" onclick="copyCode(this)">Salin</button>
+        <pre data-tpl="sudo pkill -9 gcc cc1 make 2>/dev/null || true
+sudo sed -i '/fileinfo.so/d' /www/server/php/83/etc/php-cli.ini /www/server/php/83/etc/php.ini
+sudo bt restart
+sudo /etc/init.d/php-fpm-83 restart
+sudo /etc/init.d/httpd restart
+sudo /etc/init.d/mysqld status || sudo /etc/init.d/mysqld start"></pre>
+      </div>
+    </div>
+
+    <h3>1.2 Aktifkan Ekstensi PHP 8.3 &amp; Hapus Disabled Functions</h3>
+    <ol>
+      <li>Di aaPanel → <strong>App Store → PHP 8.3 → Setting → Install extensions</strong> → install <strong><code class="inline">fileinfo</code></strong> (tunggu sampai status <em>Installed</em> dan Service <strong>On</strong>).</li>
+      <li>Masuk tab <strong>Disabled functions</strong> → hapus <strong><code class="inline">proc_open</code></strong>, <strong><code class="inline">putenv</code></strong>, dan <strong><code class="inline">symlink</code></strong> jika masih ada di daftar blokir.</li>
+      <li>Pastikan <strong>PHP CLI</strong> juga memuat <code class="inline">fileinfo.so</code> (aaPanel sering hanya menambahkannya ke <code class="inline">php.ini</code> web, belum ke <code class="inline">php-cli.ini</code>):</li>
+    </ol>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="copyCode(this)">Salin</button>
+      <pre data-tpl="grep -q &quot;fileinfo.so&quot; /www/server/php/83/etc/php-cli.ini || echo &quot;extension = fileinfo.so&quot; | sudo tee -a /www/server/php/83/etc/php-cli.ini
+/www/server/php/83/bin/php -m | grep -i fileinfo"></pre>
+    </div>
+
+    <h3>1.3 Pastikan Composer Versi ≥ 2.2</h3>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="copyCode(this)">Salin</button>
+      <pre data-tpl="sudo curl -sS https://getcomposer.org/installer | sudo php -- --install-dir=/usr/local/bin --filename=composer
+sudo ln -sf /usr/local/bin/composer /usr/bin/composer
+composer -V"></pre>
+    </div>
+  </section>
+
+  <!-- 2. WEBSITE, DB, SSL, APACHE -->
+  <section id="tahap2">
+    <h2><span class="badge">Tahap 2</span> Buat Website, Database, SSL &amp; Verifikasi Apache</h2>
+    <ol>
+      <li><strong>Website → Add Site:</strong> masukkan domain <strong class="dyn-domain">app.travelklien.com</strong>, pilih <strong>PHP-83</strong>, buat database baru (catat Nama DB, Username, Password).</li>
+      <li><strong>Klik Domain → Site Directory:</strong>
+        <ul>
+          <li><strong>Anti-XSS attack (<code class="inline">open_basedir</code>):</strong> <strong>Uncheck / Matikan</strong> (wajib agar <code class="inline">/public/index.php</code> dapat membaca <code class="inline">../vendor</code> &amp; <code class="inline">../storage</code>).</li>
+          <li><strong>Running Directory:</strong> ubah ke <strong><code class="inline">/public</code></strong> → klik <strong>Save</strong>.</li>
+        </ul>
+      </li>
+      <li><strong>Klik Domain → SSL → Let's Encrypt:</strong> centang domain → <strong>Apply</strong> → aktifkan <strong>Force HTTPS</strong>.</li>
+    </ol>
+
+    <div class="alert alert-warn">
+      <strong>Antisipasi Wajib — Error <code class="inline">Not Found (Apache Server Port 443)</code>:</strong><br>
+      aaPanel kadang hanya memperbarui <code class="inline">DocumentRoot</code> Port 80, sedangkan Port 443 masih mengarah ke folder root. Jalankan perintah ini agar <strong>Port 80 &amp; Port 443</strong> keduanya pasti mengarah ke <code class="inline">/public</code>:
+      <div class="code-wrap" style="margin-top:8px;">
+        <button class="copy-btn" onclick="copyCode(this)">Salin</button>
+        <pre data-tpl="sudo sed -Ei 's|/www/wwwroot/__DOMAIN_ESC__/?&quot;|/www/wwwroot/__DOMAIN__/public&quot;|g' /www/server/panel/vhost/apache/__DOMAIN__.conf
+sudo grep -nE &quot;VirtualHost|DocumentRoot|Directory |AllowOverride&quot; /www/server/panel/vhost/apache/__DOMAIN__.conf
+sudo /etc/init.d/httpd reload"></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. CLONE & SETUP -->
+  <section id="tahap3">
+    <h2><span class="badge">Tahap 3</span> Clone HaramainOS &amp; Jalankan Script Persiapan</h2>
+    <p style="font-size:13.5px; margin:4px 0;">Jalankan 1 blok perintah ini di terminal SSH (menggunakan <code class="inline">sudo</code> agar aman meski login memakai user non-root):</p>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="copyCode(this)">Salin</button>
+      <pre data-tpl="cd /www/wwwroot/__DOMAIN__
+
+# 1. Hapus file bawaan aaPanel (termasuk .user.ini yang terkunci chattr +i)
+sudo chattr -i .user.ini 2>/dev/null || true
+sudo rm -rf .user.ini index.html 404.html .htaccess
+
+# 2. Clone repository HaramainOS
+sudo git clone https://github.com/arounduslivelife/haramainos.git .
+
+# 3. Daftarkan safe.directory &amp; jalankan setup-aapanel.sh
+sudo git config --global --add safe.directory /www/wwwroot/__DOMAIN__
+sudo COMPOSER_ALLOW_SUPERUSER=1 bash setup-aapanel.sh
+
+# 4. Serahkan seluruh kepemilikan ke user www (agar web &amp; Auto-Update lancar)
+sudo chown -R www:www /www/wwwroot/__DOMAIN__
+sudo -u www git config --global --add safe.directory /www/wwwroot/__DOMAIN__"></pre>
+    </div>
+    <div class="alert alert-ok">
+      <strong>Hasil yang diharapkan:</strong> Muncul pesan <code class="inline">SELESAI! Langkah terakhir: Buka https://.../install di browser</code>.
+    </div>
+  </section>
+
+  <!-- 4. WEB INSTALLER -->
+  <section id="tahap4">
+    <h2><span class="badge">Tahap 4</span> Jalankan Web Installer di Browser</h2>
+    <ol>
+      <li>Buka <strong><code class="inline">https://<span class="dyn-domain">app.travelklien.com</span>/install</code></strong> di browser.</li>
+      <li><strong>Langkah 1 (Cek Server):</strong> pastikan seluruh baris PHP, ekstensi, dan izin folder bertanda <strong>✓</strong> → klik <strong>Lanjut</strong>.</li>
+      <li><strong>Langkah 2 (Database):</strong> isi Host <code class="inline">127.0.0.1</code>, Port <code class="inline">3306</code>, Nama Database, Username, &amp; Password → klik <strong>Tes Koneksi Database</strong> sampai berhasil → klik <strong>Lanjut</strong>.</li>
+      <li><strong>Langkah 3 (Identitas Travel &amp; Admin):</strong> isi Nama Travel, pastikan URL Aplikasi sudah <code class="inline">https://<span class="dyn-domain">app.travelklien.com</span></code>, buat akun Admin → klik <strong>Install Sekarang</strong>.</li>
+    </ol>
+    <div class="alert alert-ok">
+      <strong>Otomatis Terjadi Saat Install:</strong> menulis <code class="inline">.env</code> produksi (<code class="inline">APP_ENV=production</code>, <code class="inline">APP_DEBUG=false</code>), membuat <code class="inline">storage:link</code>, migrasi seluruh tabel, mengisi <strong>hanya data default</strong> (COA, Kas/Bank, Jenis Biaya, 18 Item Perlengkapan Default, 7 Dokumen, 3 Kantor Imigrasi Default, &amp; Akun Admin), serta mengunci <code class="inline">/install</code> via file <code class="inline">storage/installed</code>.
+    </div>
+  </section>
+
+  <!-- 5. KAMUS TROUBLESHOOTING -->
+  <section id="troubleshooting">
+    <h2><span class="badge">Tahap 5</span> Kamus Antisipasi &amp; Solusi Cepat Jika Terjadi Kendala</h2>
+    <table>
+      <thead>
+        <tr><th style="width:28%;">Gejala / Pesan Error</th><th style="width:28%;">Penyebab</th><th>Solusi Cepat</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code class="inline">/.git: Permission denied</code></td>
+          <td>SSH login sebagai user non-root (bukan <code class="inline">root</code>) pada folder milik <code class="inline">www</code></td>
+          <td>Tambahkan <code class="inline">sudo</code> di depan <code class="inline">git clone</code>, <code class="inline">bash setup-aapanel.sh</code>, lalu akhiri dengan <code class="inline">sudo chown -R www:www ...</code></td>
+        </tr>
+        <tr>
+          <td><code class="inline">destination path '.' already exists and is not an empty directory</code></td>
+          <td>Masih ada file <code class="inline">.user.ini</code> terkunci atau file sisa aaPanel</td>
+          <td>Jalankan <code class="inline">sudo chattr -i .user.ini 2&gt;/dev/null; sudo rm -rf .user.ini * .[!.]*</code> lalu ulangi <code class="inline">git clone</code>.</td>
+        </tr>
+        <tr>
+          <td><code class="inline">composer-runtime-api ^2.2 -&gt; found 2.0.0</code></td>
+          <td>Composer bawaan VPS masih versi lama (2.0)</td>
+          <td>Update Composer dengan perintah pada <strong>Tahap 1.3</strong>.</td>
+        </tr>
+        <tr>
+          <td><code class="inline">ext-fileinfo is missing</code> saat Composer berjalan</td>
+          <td>Ekstensi belum terinstall atau belum tertulis di <code class="inline">php-cli.ini</code></td>
+          <td>Pastikan Swap 2 GB aktif → install <code class="inline">fileinfo</code> di aaPanel → jalankan perintah <strong>Tahap 1.2 poin 3</strong>.</td>
+        </tr>
+        <tr>
+          <td><code class="inline">Not Found (Apache Port 443)</code> saat buka <code class="inline">/install</code></td>
+          <td><code class="inline">DocumentRoot</code> Port 443 belum mengarah ke <code class="inline">/public</code></td>
+          <td>Jalankan blok <code class="inline">sed</code> + <code class="inline">httpd reload</code> pada <strong>Tahap 2</strong>.</td>
+        </tr>
+        <tr>
+          <td><code class="inline">detected dubious ownership in repository</code></td>
+          <td>Folder repo dimiliki user berbeda dari user yang menjalankan <code class="inline">git</code></td>
+          <td>Jalankan <code class="inline">sudo git config --global --add safe.directory /www/wwwroot/<span class="dyn-domain">app.travelklien.com</span></code> dan versi <code class="inline">sudo -u www</code>.</td>
+        </tr>
+        <tr>
+          <td>Logo / foto tidak tampil setelah upload</td>
+          <td>Symlink <code class="inline">public/storage</code> belum dibuat</td>
+          <td>Jalankan <code class="inline">cd /www/wwwroot/<span class="dyn-domain">app.travelklien.com</span> &amp;&amp; sudo -u www /www/server/php/83/bin/php artisan storage:link</code>.</td>
+        </tr>
+        <tr>
+          <td>Perlu mengulang Web Installer <code class="inline">/install</code></td>
+          <td>File kunci <code class="inline">storage/installed</code> sudah terbuat</td>
+          <td>Hapus file kunci: <code class="inline">sudo rm -f /www/wwwroot/<span class="dyn-domain">app.travelklien.com</span>/storage/installed</code> lalu buka ulang <code class="inline">/install</code>.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 6. CHECKLIST SERAH TERIMA -->
+  <section id="checklist">
+    <h2><span class="badge">Tahap 6</span> Checklist Serah Terima ke Klien (Interaktif)</h2>
+    <label class="check-item"><input type="checkbox"><span><strong>Login Admin Berhasil:</strong> URL sudah HTTPS (<code class="inline">https://<span class="dyn-domain">app.travelklien.com</span>/login</code>) tanpa peringatan sertifikat.</span></label>
+    <label class="check-item"><input type="checkbox"><span><strong>Identitas &amp; Logo Travel Terpasang:</strong> Logo, nama perusahaan, PPIU, alamat, dan direktur sudah diisi di <strong>Pengaturan &amp; User</strong>.</span></label>
+    <label class="check-item"><input type="checkbox"><span><strong>Pembaruan Sistem HaramainOS Teruji:</strong> Klik <strong>Periksa Pembaruan</strong> di Pengaturan dan pastikan merespons normal tanpa error izin folder.</span></label>
+    <label class="check-item"><input type="checkbox"><span><strong>Cetak Chrome &amp; Upload Foto Teruji:</strong> Dialog cetak Chrome tampil rapi dan upload logo/foto tersimpan normal.</span></label>
+    <label class="check-item"><input type="checkbox"><span><strong>Database Bersih (Hanya Data Default):</strong> Jika sempat input data uji coba, jalankan <strong>Kosongkan Data Transaksi (Reset ke Data Default)</strong> di bagian bawah Pengaturan sebelum diserahkan ke klien.</span></label>
+  </section>
+</main>
+
+<script>
+  const domainInput = document.getElementById('domainInput');
+
+  function escapeRegex(str) {
+    return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  function renderDomain() {
+    const raw = (domainInput.value || '').trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '') || 'app.travelklien.com';
+    const esc = escapeRegex(raw);
+    document.querySelectorAll('.dyn-domain').forEach(el => { el.textContent = raw; });
+    document.querySelectorAll('pre[data-tpl]').forEach(pre => {
+      pre.textContent = pre.getAttribute('data-tpl')
+        .replaceAll('__DOMAIN_ESC__', esc)
+        .replaceAll('__DOMAIN__', raw);
+    });
+  }
+
+  function copyCode(btn) {
+    const pre = btn.parentElement.querySelector('pre');
+    navigator.clipboard.writeText(pre.textContent).then(() => {
+      const old = btn.textContent;
+      btn.textContent = 'Tersalin!';
+      setTimeout(() => { btn.textContent = old; }, 1400);
+    });
+  }
+
+  domainInput.addEventListener('input', renderDomain);
+  renderDomain();
+</script>
+</body>
+</html>
