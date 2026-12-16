@@ -46,6 +46,10 @@ class AppUpdateService
         Setting::setValue('system_update_last_checked_at', now()->format('d M Y H:i'));
 
         if (! $fetch['ok']) {
+            $errMsg = str_contains(strtolower($fetch['output']), 'proc_open')
+                ? 'Fungsi PHP proc_open masih dinonaktifkan di server. Hapus proc_open dari Disabled functions pada pengaturan PHP server.'
+                : 'Tidak dapat terhubung ke Server Pembaruan HaramainOS saat ini. Periksa koneksi internet atau izin folder server Anda.';
+
             return [
                 'ok' => false,
                 'has_update' => false,
@@ -53,7 +57,7 @@ class AppUpdateService
                 'pending_migrations_count' => $status['pending_migrations_count'],
                 'changelog' => [],
                 'status' => $this->getStatus(),
-                'message' => 'Tidak dapat terhubung ke Server Pembaruan HaramainOS saat ini. Periksa koneksi internet server Anda.',
+                'message' => $errMsg,
             ];
         }
 
@@ -277,7 +281,16 @@ class AppUpdateService
     protected function runGit(array $args, int $timeout = 15): array
     {
         try {
-            $process = new Process(array_merge(['git'], $args), base_path());
+            $basePath = str_replace('\\', '/', base_path());
+            $cmd = array_merge(['git', '-c', "safe.directory={$basePath}"], $args);
+            $env = null;
+            if (DIRECTORY_SEPARATOR === '/') {
+                $env = [
+                    'HOME' => storage_path('framework/cache'),
+                    'PATH' => '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:' . (getenv('PATH') ?: ''),
+                ];
+            }
+            $process = new Process($cmd, base_path(), $env);
             $process->setTimeout($timeout);
             $process->run();
 
