@@ -122,9 +122,9 @@
   </div>
 
   <div class="domain-box">
-    <label for="domainInput">Domain Klien (Auto-Isi Perintah)</label>
-    <input id="domainInput" type="text" value="app.travelklien.com" placeholder="misal: udtour.udtsgroup.id">
-    <div class="domain-hint">Ketik domain klien di sini — seluruh perintah bash di halaman ini otomatis menyesuaikan!</div>
+    <label for="domainInput">Domain Tujuan Instalasi</label>
+    <input id="domainInput" type="text" value="" placeholder="contoh: domainanda.com">
+    <div class="domain-hint">Masukkan nama domain VPS Anda di sini — seluruh perintah bash di halaman ini otomatis menyesuaikan!</div>
   </div>
 
   <nav id="navList">
@@ -360,7 +360,7 @@ sudo -u www git config --global --add safe.directory /www/wwwroot/__DOMAIN__"></
   }
 
   function renderDomain() {
-    const raw = (domainInput.value || '').trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '') || 'app.travelklien.com';
+    const raw = (domainInput.value || '').trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '') || 'DOMAIN_ANDA.COM';
     const esc = escapeRegex(raw);
     document.querySelectorAll('.dyn-domain').forEach(el => { el.textContent = raw; });
     document.querySelectorAll('pre[data-tpl]').forEach(pre => {
@@ -384,3 +384,4 @@ sudo -u www git config --global --add safe.directory /www/wwwroot/__DOMAIN__"></
 </script>
 </body>
 </html>
+

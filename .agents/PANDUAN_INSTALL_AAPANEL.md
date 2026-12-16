@@ -78,10 +78,10 @@ composer -V
 
 ## Tahap 2 — Buat Website, Database & SSL di aaPanel
 
-Ganti `DOMAIN_KLIEN` pada semua perintah di bawah dengan domain asli klien (misal `app.travelklien.com`).
+Ganti `DOMAIN_ANDA.COM` pada semua perintah di bawah dengan domain asli tujuan instalasi.
 
 1. **Website → Add Site:**
-   - **Domain:** isi `DOMAIN_KLIEN`.
+   - **Domain:** isi `DOMAIN_ANDA.COM`.
    - **Database:** pilih MySQL/MariaDB (catat **Nama DB, Username, Password**) atau gunakan database kosong yang sudah disiapkan.
    - **PHP Version:** pilih **PHP-83**.
 2. **Klik Domain → `Site Directory`:**
