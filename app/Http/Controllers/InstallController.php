@@ -104,6 +104,7 @@ class InstallController extends Controller
                 'APP_ENV' => 'production',
                 'APP_DEBUG' => 'false',
                 'APP_URL' => rtrim($validated['app_url'], '/'),
+                'APP_TIMEZONE' => 'Asia/Jakarta',
                 'APP_LOCALE' => 'id',
                 'DB_CONNECTION' => $validated['db_connection'],
                 'DB_HOST' => $validated['db_host'],
