@@ -2,12 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Package;
 use App\Models\Pilgrim;
 use App\Models\PilgrimPassport;
+use App\Models\Registration;
 use App\Services\ActivityLogger;
+use App\Services\SimpleXlsxService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -420,6 +425,247 @@ class PilgrimController extends Controller
                 'expiry_date_iso' => $pilgrim->activePassport->expiry_date?->format('Y-m-d'),
             ] : null,
         ];
+    }
+
+    /**
+     * Download Template Excel (.xlsx) untuk Import Data Jemaah Lama & Paket Historis (Sudah Lewat).
+     */
+    public function downloadHistoricalTemplate(SimpleXlsxService $xlsx): Response
+    {
+        $headers = [
+            'nik',
+            'nama_lengkap',
+            'jenis_kelamin',
+            'no_kk',
+            'tempat_lahir',
+            'tanggal_lahir',
+            'no_hp',
+            'alamat',
+            'nama_ayah',
+            'nama_ibu',
+            'no_paspor',
+            'tgl_expired_paspor',
+            'kode_paket',
+            'nama_paket',
+            'jenis_paket',
+            'tanggal_berangkat',
+            'harga_paket',
+            'tipe_kamar',
+        ];
+
+        $sampleRows = [
+            [
+                '3201010101850001',
+                'AHMAD FAUZI',
+                'L',
+                '3201010101850099',
+                'BANDUNG',
+                '1985-05-12',
+                '081234567890',
+                'JL. MERDEKA NO. 10 BANDUNG',
+                'HASAN',
+                'SITI AMINAH',
+                'C1234567',
+                '2029-05-12',
+                'UMR-2024-01',
+                'Umroh Syawal 2024 (12 Hari)',
+                'umroh',
+                '2024-04-20',
+                '32000000',
+                'quad',
+            ],
+            [
+                '3201010202880002',
+                'FATIMAH ZAHRA',
+                'P',
+                '3201010101850099',
+                'BANDUNG',
+                '1988-08-17',
+                '081234567891',
+                'JL. MERDEKA NO. 10 BANDUNG',
+                'ABDULLAH',
+                'KHADIJAH',
+                'C7654321',
+                '2029-08-17',
+                'UMR-2024-01',
+                'Umroh Syawal 2024 (12 Hari)',
+                'umroh',
+                '2024-04-20',
+                '32000000',
+                'double',
+            ],
+        ];
+
+        $binary = $xlsx->buildXlsx($headers, $sampleRows, 'Data Historis Jemaah');
+
+        return response($binary, 200, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition' => 'attachment; filename="Template-Import-Historis-HaramainOS.xlsx"',
+            'Cache-Control' => 'max-age=0',
+        ]);
+    }
+
+    /**
+     * Import massal Data Jemaah Lama & Paket Historis (.xlsx) — TANPA jurnal akuntansi & TANPA potong stok gudang.
+     */
+    public function importHistoricalXlsx(Request $request, SimpleXlsxService $xlsx): RedirectResponse
+    {
+        $request->validate([
+            'file' => ['required', 'file', 'max:10240', function ($attr, $value, $fail) {
+                if (strtolower($value->getClientOriginalExtension()) !== 'xlsx') {
+                    $fail('File harus berformat Excel (.xlsx).');
+                }
+            }],
+        ]);
+
+        try {
+            $rows = $xlsx->parseXlsx($request->file('file')->getRealPath());
+        } catch (\Throwable $e) {
+            return redirect()->route('pilgrims.index')
+                ->with('error', 'Gagal membaca file Excel: ' . $e->getMessage());
+        }
+
+        if (empty($rows)) {
+            return redirect()->route('pilgrims.index')
+                ->with('error', 'File Excel kosong atau tidak memiliki baris data di bawah header.');
+        }
+
+        $stats = [
+            'pilgrims_created' => 0,
+            'pilgrims_reused' => 0,
+            'packages_created' => 0,
+            'registrations_created' => 0,
+            'skipped' => 0,
+        ];
+
+        DB::transaction(function () use ($rows, $xlsx, &$stats) {
+            $regSeq = (int) Registration::max('id');
+
+            foreach ($rows as $row) {
+                $rawNik = preg_replace('/\D/', '', (string) ($row['nik'] ?? ''));
+                $fullName = trim((string) ($row['nama_lengkap'] ?? ''));
+                $pkgCode = strtoupper(trim((string) ($row['kode_paket'] ?? '')));
+                $pkgName = trim((string) ($row['nama_paket'] ?? ''));
+
+                if ($rawNik === '' || $fullName === '' || $pkgCode === '' || $pkgName === '') {
+                    $stats['skipped']++;
+                    continue;
+                }
+
+                $genderRaw = strtoupper(trim((string) ($row['jenis_kelamin'] ?? 'L')));
+                $gender = str_starts_with($genderRaw, 'P') || str_starts_with($genderRaw, 'W') ? 'P' : 'L';
+                $rawKk = preg_replace('/\D/', '', (string) ($row['no_kk'] ?? ''));
+
+                // 1. Cari atau buat Jemaah (anti-duplikat berdasarkan NIK)
+                $pilgrim = Pilgrim::where('nik', $rawNik)->first();
+                if ($pilgrim) {
+                    $stats['pilgrims_reused']++;
+                    $pilgrim->update([
+                        'no_kk' => $pilgrim->no_kk ?: ($rawKk !== '' ? $rawKk : null),
+                        'phone' => $pilgrim->phone ?: (trim((string) ($row['no_hp'] ?? '')) ?: null),
+                        'address' => $pilgrim->address ?: (trim((string) ($row['alamat'] ?? '')) ?: null),
+                    ]);
+                } else {
+                    $pilgrim = Pilgrim::create([
+                        'nik' => $rawNik,
+                        'no_kk' => $rawKk !== '' ? $rawKk : null,
+                        'full_name' => $fullName,
+                        'gender' => $gender,
+                        'birth_place' => trim((string) ($row['tempat_lahir'] ?? '')) ?: null,
+                        'birth_date' => $xlsx->parseExcelDate($row['tanggal_lahir'] ?? null),
+                        'phone' => trim((string) ($row['no_hp'] ?? '')) ?: null,
+                        'address' => trim((string) ($row['alamat'] ?? '')) ?: null,
+                        'father_name' => trim((string) ($row['nama_ayah'] ?? '')) ?: null,
+                        'mother_name' => trim((string) ($row['nama_ibu'] ?? '')) ?: null,
+                        'umroh_history' => '1_kali',
+                    ]);
+                    $stats['pilgrims_created']++;
+                }
+
+                // 2. Paspor historis (opsional)
+                $passport = null;
+                $ppNo = strtoupper(trim((string) ($row['no_paspor'] ?? '')));
+                if ($ppNo !== '' && $ppNo !== '-') {
+                    $passport = $pilgrim->passports()->where('passport_number', $ppNo)->first();
+                    if (! $passport) {
+                        $hasActive = $pilgrim->passports()->where('is_active', true)->exists();
+                        $passport = $pilgrim->passports()->create([
+                            'passport_number' => $ppNo,
+                            'expiry_date' => $xlsx->parseExcelDate($row['tgl_expired_paspor'] ?? null),
+                            'is_active' => ! $hasActive,
+                        ]);
+                    }
+                }
+
+                // 3. Paket historis (status = completed)
+                $depDate = $xlsx->parseExcelDate($row['tanggal_berangkat'] ?? null) ?? now()->subYear()->format('Y-m-d');
+                $price = (float) preg_replace('/\D/', '', (string) ($row['harga_paket'] ?? '0'));
+                $pkgTypeRaw = strtolower(trim((string) ($row['jenis_paket'] ?? 'umroh')));
+                $pkgType = str_contains($pkgTypeRaw, 'haji') ? 'haji' : 'umroh';
+
+                $package = Package::where('code', $pkgCode)->first();
+                if (! $package) {
+                    $package = Package::create([
+                        'code' => $pkgCode,
+                        'name' => $pkgName,
+                        'type' => $pkgType,
+                        'departure_date' => $depDate,
+                        'quota' => 45,
+                        'base_price' => $price,
+                        'default_room_type' => 'quad',
+                        'status' => 'completed',
+                        'description' => 'Paket historis (hasil import arsip alumni).',
+                    ]);
+                    $stats['packages_created']++;
+                }
+
+                // 4. Riwayat registrasi historis (status = departed, lunas, perlengkapan selesai, TANPA jurnal/stok)
+                $alreadyInPkg = Registration::where('pilgrim_id', $pilgrim->id)
+                    ->where('package_id', $package->id)
+                    ->exists();
+
+                if ($alreadyInPkg) {
+                    $stats['skipped']++;
+                    continue;
+                }
+
+                $roomRaw = strtolower(trim((string) ($row['tipe_kamar'] ?? 'quad')));
+                $roomType = in_array($roomRaw, ['quad', 'triple', 'double'], true) ? $roomRaw : 'quad';
+                $regSeq++;
+
+                Registration::create([
+                    'registration_no' => 'HIST-' . date('Ym') . '-' . str_pad((string) $regSeq, 4, '0', STR_PAD_LEFT),
+                    'pilgrim_id' => $pilgrim->id,
+                    'package_id' => $package->id,
+                    'pilgrim_passport_id' => $passport?->id,
+                    'room_type' => $roomType,
+                    'base_price' => $price,
+                    'addon_total' => 0,
+                    'discount_amount' => 0,
+                    'total_price' => $price,
+                    'total_paid' => $price,
+                    'remaining_balance' => 0,
+                    'payment_status' => 'paid',
+                    'equipment_status' => 'completed',
+                    'status' => 'departed',
+                    'notes' => 'Arsip historis (import .xlsx — tanpa jurnal & tanpa potong stok).',
+                    'registered_by' => Auth::id(),
+                ]);
+                $stats['registrations_created']++;
+            }
+
+            ActivityLogger::log(
+                action: 'import',
+                module: 'pilgrims',
+                description: "Import data historis (.xlsx): {$stats['pilgrims_created']} jemaah baru, {$stats['packages_created']} paket selesai, {$stats['registrations_created']} riwayat keberangkatan ({$stats['skipped']} baris dilewati)."
+            );
+        });
+
+        return redirect()->route('pilgrims.index')->with(
+            'success',
+            "Import historis selesai! {$stats['pilgrims_created']} jemaah baru ({$stats['pilgrims_reused']} sudah terdaftar), {$stats['packages_created']} paket lama dibuat, {$stats['registrations_created']} riwayat keberangkatan ditambahkan"
+            . ($stats['skipped'] > 0 ? " ({$stats['skipped']} baris dilewati karena kosong/duplikat)." : '.')
+        );
     }
 }
 

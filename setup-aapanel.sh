@@ -42,3 +42,4 @@ echo "  SELESAI! Langkah terakhir:"
 echo "  Buka https://domainanda.com/install di browser"
 echo "  untuk menyelesaikan Setup Wizard HaramainOS."
 echo "=================================================="
+

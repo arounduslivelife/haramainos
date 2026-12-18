@@ -4,14 +4,20 @@
 @section('page_title', 'Data Jemaah')
 
 @section('header_actions')
-    <a href="{{ route('pilgrims.create') }}" title="Tambah Jemaah Baru"
-       class="w-10 h-10 rounded-xl bg-emerald-600 text-white inline-flex items-center justify-center hover:bg-emerald-700 transition shadow-xs shrink-0">
-        <x-icon name="user-plus" class="w-5 h-5" />
-    </a>
+    <div class="inline-flex items-center gap-2">
+        <button type="button" @click="$dispatch('open-import-historical')" title="Import Data Jemaah & Paket Lama (.xlsx)"
+                class="w-10 h-10 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-700 inline-flex items-center justify-center hover:bg-emerald-100 transition shadow-xs shrink-0 cursor-pointer">
+            <x-icon name="upload" class="w-5 h-5" />
+        </button>
+        <a href="{{ route('pilgrims.create') }}" title="Tambah Jemaah Baru"
+           class="w-10 h-10 rounded-xl bg-emerald-600 text-white inline-flex items-center justify-center hover:bg-emerald-700 transition shadow-xs shrink-0">
+            <x-icon name="user-plus" class="w-5 h-5" />
+        </a>
+    </div>
 @endsection
 
 @section('content')
-<div class="space-y-4">
+<div class="space-y-4" x-data="{ importModalOpen: false }" @open-import-historical.window="importModalOpen = true">
     <form method="GET" class="bg-white rounded-2xl border border-slate-200 p-3.5 flex flex-col sm:flex-row gap-2.5">
         <input type="text" name="search" value="{{ request('search') }}"
                placeholder="Cari nama jemaah, NIK, No. KK, atau No. HP..."
@@ -126,6 +132,68 @@
     </div>
 
     <div>{{ $pilgrims->links() }}</div>
+
+    {{-- Modal Import Data Historis Jemaah & Paket Lama (.xlsx) --}}
+    <div x-show="importModalOpen" x-cloak
+         class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs"
+         @keydown.escape.window="importModalOpen = false">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-xl overflow-hidden"
+             @click.outside="importModalOpen = false">
+            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-50/70">
+                <div>
+                    <h3 class="font-bold text-slate-900 text-base">Import Data Historis Jemaah &amp; Paket Lama</h3>
+                    <p class="text-xs text-slate-500">Khusus arsip alumni &amp; paket yang sudah lewat (tanpa jurnal akuntansi &amp; tanpa potong stok).</p>
+                </div>
+                <button type="button" @click="importModalOpen = false" title="Tutup"
+                        class="w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-500 hover:bg-slate-100 inline-flex items-center justify-center shrink-0">
+                    <x-icon name="x" class="w-4 h-4" />
+                </button>
+            </div>
+
+            <form method="POST" action="{{ route('pilgrims.import-xlsx') }}" enctype="multipart/form-data" class="p-5 space-y-4">
+                @csrf
+                <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="text-xs text-emerald-900">
+                        <div class="font-bold">Langkah 1: Unduh Template Excel (.xlsx)</div>
+                        <div class="text-emerald-700 mt-0.5">Isi data jemaah lama beserta kode &amp; nama paket yang pernah diikuti.</div>
+                    </div>
+                    <a href="{{ route('pilgrims.import-template') }}"
+                       class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 inline-flex items-center justify-center gap-1.5 shrink-0">
+                        <x-icon name="download" class="w-4 h-4" />
+                        <span>Download Template .xlsx</span>
+                    </a>
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-semibold text-slate-700">Langkah 2: Pilih File Excel (.xlsx) yang Sudah Diisi *</label>
+                    <input type="file" name="file" accept=".xlsx" required
+                           class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 border border-slate-300 rounded-xl p-1.5">
+                </div>
+
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 space-y-1">
+                    <div class="font-bold text-slate-700">Catatan Penting:</div>
+                    <ul class="list-disc list-inside space-y-0.5">
+                        <li>Kolom wajib: <span class="font-mono">nik</span>, <span class="font-mono">nama_lengkap</span>, <span class="font-mono">kode_paket</span>, <span class="font-mono">nama_paket</span>.</li>
+                        <li>Paket baru otomatis berstatus <strong>Selesai (Completed)</strong> &amp; riwayat jemaah berstatus <strong>Sudah Berangkat (Lunas)</strong>.</li>
+                        <li>Jemaah dengan NIK sama tidak akan diduplikasi; riwayat paspor &amp; keberangkatan otomatis terhubung.</li>
+                        <li>Proses ini <strong>tidak membuat jurnal keuangan</strong> dan <strong>tidak mengurangi stok gudang</strong>.</li>
+                    </ul>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" @click="importModalOpen = false"
+                            class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                        Batal
+                    </button>
+                    <button type="submit"
+                            class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 inline-flex items-center gap-1.5">
+                        <x-icon name="upload" class="w-4 h-4" />
+                        <span>Mulai Import Data</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
 @endsection
 

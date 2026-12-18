@@ -62,6 +62,8 @@ Route::middleware('ensure.installed')->group(function () {
         Route::post('/ocr/scan', [OcrController::class, 'scan'])->name('ocr.scan');
         Route::get('/pilgrims/lookup-nik', [PilgrimController::class, 'lookupByNik'])->name('pilgrims.lookup-nik');
         Route::get('/pilgrims/search', [PilgrimController::class, 'search'])->name('pilgrims.search');
+        Route::get('/pilgrims/import-template', [PilgrimController::class, 'downloadHistoricalTemplate'])->name('pilgrims.import-template');
+        Route::post('/pilgrims/import-xlsx', [PilgrimController::class, 'importHistoricalXlsx'])->name('pilgrims.import-xlsx');
         Route::get('/pilgrims', [PilgrimController::class, 'index'])->name('pilgrims.index');
         Route::get('/pilgrims/create', [PilgrimController::class, 'create'])->name('pilgrims.create');
         Route::post('/pilgrims', [PilgrimController::class, 'store'])->name('pilgrims.store');
