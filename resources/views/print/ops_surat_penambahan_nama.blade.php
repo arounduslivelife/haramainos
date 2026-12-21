@@ -60,11 +60,12 @@
             </table>
 
             <p style="text-align:justify;">
-                Dengan ini menyatakan dengan sesungguhnya bahwa saya adalah <strong>anak kandung</strong> dari Bapak <strong>{{ strtoupper($father ?: '____________________') }}</strong>@if ($p->mother_name) dan Ibu <strong>{{ strtoupper($p->mother_name) }}</strong>@endif@if ($grandfather), serta <strong>cucu kandung</strong> dari Bapak <strong>{{ strtoupper($grandfather) }}</strong>@endif.
+                Dengan ini menyatakan dengan sesungguhnya bahwa saya adalah <strong>anak kandung</strong> dari Bapak <strong>{{ strtoupper($father ?: '____________________') }}</strong>@if ($p->mother_name) dan Ibu <strong>{{ strtoupper($p->mother_name) }}</strong>@endif
+                @if ($grandfather), serta <strong>cucu kandung</strong> dari Bapak <strong>{{ strtoupper($grandfather) }}</strong>@endif.
             </p>
 
             <p style="text-align:justify;">
-                Sehubungan dengan rencana keberangkatan saya ke Negara Arab Saudi untuk menunaikan Ibadah Umroh bersama <strong>{{ $travel['name'] }}</strong> (rencana keberangkatan {{ $package->departure_date->translatedFormat('d F Y') }}), dan merujuk ketentuan perjalanan Umroh yang mensyaratkan nama pada paspor minimal <strong>2 (dua) suku kata</strong>, maka dengan ini saya memohon penambahan nama pada paspor Republik Indonesia saya sebagai berikut:
+                Sehubungan dengan rencana keberangkatan saya ke Negara Arab Saudi untuk menunaikan Ibadah Umroh bersama <strong>{{ $travel['name'] }}</strong> (rencana keberangkatan {{ $package->departure_date?->translatedFormat('d F Y') ?? '-' }}), dan merujuk ketentuan perjalanan Umroh yang mensyaratkan nama pada paspor minimal <strong>2 (dua) suku kata</strong>, maka dengan ini saya memohon penambahan nama pada paspor Republik Indonesia saya sebagai berikut:
             </p>
 
             <div class="highlight-box">

@@ -17,8 +17,8 @@ class PrintController extends Controller
     protected function travelProfile(): array
     {
         $logoUrl = ChromePrint::storageAssetUrl(Setting::getValue('travel_logo_path', ''));
-        $headerUrl = ChromePrint::storageAssetUrl(Setting::getValue('letterhead_header_path', ''));
-        $footerUrl = ChromePrint::storageAssetUrl(Setting::getValue('letterhead_footer_path', ''));
+        $headerUrl = ChromePrint::storageAssetUrl(Setting::getValue('travel_header_image_path', ''));
+        $footerUrl = ChromePrint::storageAssetUrl(Setting::getValue('travel_footer_image_path', ''));
 
         return [
             'name' => Setting::getValue('travel_name', 'HaramainOS Travel'),
@@ -28,7 +28,7 @@ class PrintController extends Controller
             'email' => Setting::getValue('travel_email', '-'),
             'ppiu' => Setting::getValue('travel_ppiu', ''),
             'website' => Setting::getValue('travel_website', ''),
-            'brand_color' => Setting::getValue('brand_color', '#065f46'),
+            'brand_color' => Setting::getValue('travel_brand_color', '#065f46') ?: '#065f46',
             'logo_abs_path' => $logoUrl,
             'header_abs_path' => $headerUrl,
             'footer_abs_path' => $footerUrl,
