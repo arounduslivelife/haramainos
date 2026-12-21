@@ -195,7 +195,8 @@ flowchart LR
 
 | No | Nama Halaman | URL | Route Name | Status Audit | Keterangan |
 |---|---|---|---|---|---|
-| 44 | Pengaturan & User | `GET /settings` | `settings.index` | `HTTP 200` | Identitas travel, logo/header/footer surat, format nomor surat otomatis, master Kantor Imigrasi, template `.xlsm` SISKOPATUH, toggle AI OCR Gemini (100/hari), manajemen user, **Pembaruan Sistem HaramainOS** (`POST /settings/system-update/check` & `/apply` otomatis + penyesuaian database), dan reset data transaksi. |
+| 44 | Pusat Import Data (4 Tab) | `GET /import` | `import.index` | `HTTP 200` | 4 Tab terpusat: (1) Import Jemaah & Paket `.xlsm`/`.xlsx`, (2) Import Berkas Foto Massal multi-file (`POST /import/documents`), (3) Import Operasional Paket DOE/Seat/Roomlist/Usia (`POST /import/operational`), (4) Import Stok Awal Perlengkapan (`GET /import/stock-template`, `POST /import/stock`). |
+| 45 | Pengaturan & User | `GET /settings` | `settings.index` | `HTTP 200` | Identitas travel, logo/header/footer surat, format nomor surat otomatis, master Kantor Imigrasi, template `.xlsm` SISKOPATUH, toggle AI OCR Gemini (100/hari), manajemen user, **Pembaruan Sistem HaramainOS** (`POST /settings/system-update/check` & `/apply` otomatis + penyesuaian database), dan reset data transaksi. |
 
 ---
 

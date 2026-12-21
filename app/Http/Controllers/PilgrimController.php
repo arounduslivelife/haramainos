@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\EquipmentItem;
 use App\Models\Package;
 use App\Models\Pilgrim;
 use App\Models\PilgrimPassport;
 use App\Models\Registration;
+use App\Models\RegistrationEquipment;
 use App\Services\ActivityLogger;
 use App\Services\SimpleXlsxService;
 use Illuminate\Http\JsonResponse;
@@ -575,6 +577,7 @@ class PilgrimController extends Controller
 
         DB::transaction(function () use ($rows, $xlsx, $isSiskopatuh, $formPkgName, $defaultPkgCode, $formPkgType, $formPkgStatus, $formDepDate, $formPrice, &$stats) {
             $regSeq = (int) Registration::max('id');
+            $docItems = EquipmentItem::where('item_type', 'document')->where('is_active', true)->get(['id', 'code']);
 
             foreach ($rows as $row) {
                 if ($isSiskopatuh) {
@@ -755,7 +758,7 @@ class PilgrimController extends Controller
 
                 $regSeq++;
 
-                Registration::create([
+                $reg = Registration::create([
                     'registration_no' => 'HIST-' . date('Ym') . '-' . str_pad((string) $regSeq, 4, '0', STR_PAD_LEFT),
                     'pilgrim_id' => $pilgrim->id,
                     'package_id' => $package->id,
@@ -775,6 +778,22 @@ class PilgrimController extends Controller
                         : 'Arsip historis (import .xlsx — tanpa jurnal & tanpa potong stok).',
                     'registered_by' => Auth::id(),
                 ]);
+
+                // Siapkan 7 baris checklist dokumen agar import foto massal & checklist berjalan mulus
+                foreach ($docItems as $docItem) {
+                    $isPasporReady = $docItem->code === 'DOC-PASPOR' && $passport !== null;
+                    RegistrationEquipment::create([
+                        'registration_id' => $reg->id,
+                        'equipment_item_id' => $docItem->id,
+                        'ownership' => $docItem->code === 'DOC-VISA' ? 'company' : 'self',
+                        'qty_required' => 1,
+                        'qty_handed_over' => 0,
+                        'unit_hpp' => 0,
+                        'selling_price' => 0,
+                        'is_submitted' => $isPasporReady,
+                    ]);
+                }
+
                 $stats['registrations_created']++;
             }
 
@@ -785,9 +804,11 @@ class PilgrimController extends Controller
             );
         });
 
-        return redirect()->route('pilgrims.index')->with(
+        $targetRoute = $request->input('redirect_to') === 'import' ? 'import.index' : 'pilgrims.index';
+
+        return redirect()->route($targetRoute)->with(
             'success',
-            "Import historis selesai! {$stats['pilgrims_created']} jemaah baru ({$stats['pilgrims_reused']} sudah terdaftar), {$stats['packages_created']} paket lama dibuat, {$stats['registrations_created']} riwayat keberangkatan ditambahkan"
+            "Import selesai! {$stats['pilgrims_created']} jemaah baru ({$stats['pilgrims_reused']} sudah terdaftar), {$stats['packages_created']} paket dibuat, {$stats['registrations_created']} registrasi + checklist dokumen ditambahkan"
             . ($stats['skipped'] > 0 ? " ({$stats['skipped']} baris dilewati karena kosong/duplikat)." : '.')
         );
     }

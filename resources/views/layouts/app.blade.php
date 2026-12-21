@@ -173,6 +173,11 @@
                 <div>
                     <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">Sistem</p>
                     <div class="space-y-1">
+                        <a href="{{ route('import.index') }}"
+                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition {{ $navItem(request()->routeIs('import.*')) }}">
+                            <x-icon name="upload" class="w-4 h-4 shrink-0" />
+                            <span>Import Data</span>
+                        </a>
                         <a href="{{ route('settings.index') }}"
                            class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition {{ $navItem(request()->routeIs('settings.*')) }}">
                             <x-icon name="settings" class="w-4 h-4 shrink-0" />
@@ -271,6 +276,9 @@
                         <x-icon name="folder" class="w-4 h-4 shrink-0" /> <span>Daftar Akun (COA)</span>
                     </a>
                     <p class="px-3 pt-3 pb-1 text-[11px] font-semibold uppercase text-slate-500">Sistem</p>
+                    <a href="{{ route('import.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm {{ $navItem(request()->routeIs('import.*')) }}">
+                        <x-icon name="upload" class="w-4 h-4 shrink-0" /> <span>Import Data</span>
+                    </a>
                     <a href="{{ route('settings.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm {{ $navItem(request()->routeIs('settings.*')) }}">
                         <x-icon name="settings" class="w-4 h-4 shrink-0" /> <span>Pengaturan &amp; User</span>
                     </a>

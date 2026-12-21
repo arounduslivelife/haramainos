@@ -135,11 +135,11 @@ XML);
     }
 
     /**
-     * Baca baris pertama sebagai header, lalu kembalikan baris data sebagai array asosiatif.
+     * Baca seluruh baris mentah (0-indexed column => string value) tanpa mengasumsikan header di baris 1.
      *
-     * @return array<int, array<string, string>>
+     * @return array<int, array<int, string>>
      */
-    public function parseXlsx(string $filePath): array
+    public function parseRawRows(string $filePath): array
     {
         if (! class_exists(ZipArchive::class)) {
             throw new RuntimeException('Ekstensi PHP zip tidak tersedia di server.');
@@ -147,7 +147,7 @@ XML);
 
         $zip = new ZipArchive();
         if ($zip->open($filePath) !== true) {
-            throw new RuntimeException('File Excel (.xlsx) tidak valid atau rusak.');
+            throw new RuntimeException('File Excel (.xlsx / .xlsm) tidak valid atau rusak.');
         }
 
         $sharedStrings = [];
@@ -155,7 +155,6 @@ XML);
         if ($ssXml !== false) {
             $sx = @simplexml_load_string($ssXml);
             if ($sx !== false) {
-                $sx->registerXPathNamespace('s', 'http://schemas.openxmlformats.org/spreadsheetml/2006/main');
                 foreach ($sx->si as $si) {
                     if (isset($si->t)) {
                         $sharedStrings[] = (string) $si->t;
@@ -174,12 +173,12 @@ XML);
         $zip->close();
 
         if ($sheetXml === false) {
-            throw new RuntimeException('Worksheet pertama (sheet1.xml) tidak ditemukan di dalam file .xlsx.');
+            throw new RuntimeException('Worksheet pertama (sheet1.xml) tidak ditemukan di dalam file Excel.');
         }
 
         $xml = @simplexml_load_string($sheetXml);
         if ($xml === false || ! isset($xml->sheetData)) {
-            throw new RuntimeException('Format isi file .xlsx tidak dapat dibaca.');
+            throw new RuntimeException('Format isi file Excel tidak dapat dibaca.');
         }
 
         $rawRows = [];
@@ -212,6 +211,18 @@ XML);
                 $rawRows[] = $rowCells;
             }
         }
+
+        return $rawRows;
+    }
+
+    /**
+     * Baca baris pertama sebagai header, lalu kembalikan baris data sebagai array asosiatif.
+     *
+     * @return array<int, array<string, string>>
+     */
+    public function parseXlsx(string $filePath): array
+    {
+        $rawRows = $this->parseRawRows($filePath);
 
         if (count($rawRows) < 2) {
             return [];

@@ -8,6 +8,7 @@ use App\Http\Controllers\DocumentTypeController;
 use App\Http\Controllers\EquipmentController;
 use App\Http\Controllers\ExpenseTypeController;
 use App\Http\Controllers\HandoverController;
+use App\Http\Controllers\ImportCenterController;
 use App\Http\Controllers\InstallController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\JournalController;
@@ -188,7 +189,13 @@ Route::middleware('ensure.installed')->group(function () {
             Route::post('/packages/{package}/depart', [PackageController::class, 'markDeparted'])->name('packages.depart');
         });
 
-        // Sistem: Log Aktivitas & Pengaturan
+        // Sistem: Pusat Import Data, Log Aktivitas & Pengaturan
+        Route::get('/import', [ImportCenterController::class, 'index'])->name('import.index');
+        Route::post('/import/documents', [ImportCenterController::class, 'importDocuments'])->name('import.documents');
+        Route::post('/import/operational', [ImportCenterController::class, 'importOperational'])->name('import.operational');
+        Route::get('/import/stock-template', [ImportCenterController::class, 'downloadStockTemplate'])->name('import.stock-template');
+        Route::post('/import/stock', [ImportCenterController::class, 'importStock'])->name('import.stock');
+
         Route::get('/activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');
         Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
         Route::post('/settings/travel', [SettingController::class, 'updateTravel'])->name('settings.travel.update');
