@@ -75,8 +75,8 @@ Dokumen ini merinci seluruh fitur yang tersedia pada setiap halaman di aplikasi 
   4. **Easy Passport:** Seleksi batch pengajuan paspor kolektif.
 - **Dropdown Tunggal `Cetak & Export` + Modal Cetak Surat:**
   - Export **SISKOPATUH `.xlsm`** (injeksi langsung ke template resmi) & `.csv`.
-  - Export **Manifest Maskapai CSV**, **ID Card & Koper CSV**, **Kekurangan Umroh CSV**.
-  - Cetak Chrome: **Rooming List**, **Block Seat**, **Stiker Koper**, **Easy Passport**, **Rekomendasi & SPJJ Paspor (3 halaman dengan kop geometris & penomoran otomatis)**, **Surat Kuasa Paspor**, **Surat Pernyataan Paspor**, **Surat Penambahan Nama (Bin/Binti `< 2` suku kata)**, dan **Surat Pernyataan Orang Tua (anak `≤ 17` tahun)**.
+  - Export **Manifest Tiket / Visa / Asuransi `.xlsx`** (Excel murni, anti berantakan di Excel Indonesia), **Manifest Maskapai CSV**, **ID Card & Koper CSV**, **Kekurangan Umroh CSV**.
+  - Cetak Chrome: **Rooming List**, **Block Seat**, **Stiker Koper (dengan info Hotel Makkah/Madinah & kontak TL/Muthawif/PIC)**, **Absensi Manasik / Kegiatan (2 kolom siap paraf)**, **Label Nama Koper & Cover Paspor (grid 3 kolom siap gunting)**, **Penanda Pintu Kamar Hotel**, **Easy Passport**, **Rekomendasi & SPJJ Paspor (3 halaman dengan kop geometris & penomoran otomatis)**, **Surat Kuasa Paspor**, **Surat Pernyataan Paspor**, **Surat Penambahan Nama (Bin/Binti `< 2` suku kata)**, dan **Surat Pernyataan Orang Tua (anak `≤ 17` tahun)**.
 
 ### 3.3 Data Jemaah & Paspor (`/pilgrims`, `/pilgrims/create`, `/pilgrims/{id}`, `/pilgrims/{id}/edit`)
 - Daftar seluruh profil jemaah dengan pencarian NIK/Nama/KK/HP, status paspor aktif, **total transaksi (registrasi + mutasi tabungan)**, dan badge saldo tabungan.

@@ -766,5 +766,110 @@ class OperationalPrintController extends Controller
             'travel' => $this->travelProfile(),
         ], 'SuratPernyataanOrangTua-' . $package->code, 'A4', 'portrait');
     }
+
+    /**
+     * Export Manifest Tiket / Visa / Asuransi format .xlsx murni (anti berantakan di Excel Indonesia).
+     */
+    public function manifestXlsx(Package $package, \App\Services\SimpleXlsxService $xlsx): Response
+    {
+        $registrations = $this->packageRegistrations($package);
+
+        $headers = [
+            'NO',
+            'MR/MRS',
+            'NAME',
+            'PLACE OF BIRTH',
+            'DOB (YYYY-MM-DD)',
+            'NATIONALITY',
+            'NO PASSPORT',
+            'DOI',
+            'DOE',
+            'KETERANGAN',
+        ];
+
+        $rows = [];
+        foreach ($registrations as $idx => $reg) {
+            $p = $reg->pilgrim;
+            $pp = $reg->passport ?? $p->activePassport;
+            $ket = trim((string) ($reg->mahrom_name ?: ($reg->mahrom_relation ?: 'SINGLE')));
+
+            $rows[] = [
+                $idx + 1,
+                $this->airlineTitle($p),
+                mb_strtoupper((string) ($pp?->passport_name ?: $p->full_name)),
+                mb_strtoupper((string) ($p->birth_place ?? '')),
+                $p->birth_date?->format('Y-m-d') ?? '',
+                'IDN',
+                $pp?->passport_number ?? '',
+                $pp?->issue_date?->format('Y-m-d') ?? '',
+                $pp?->expiry_date?->format('Y-m-d') ?? '',
+                mb_strtoupper($ket),
+            ];
+        }
+
+        $binary = $xlsx->buildXlsx($headers, $rows, 'MANIFEST');
+
+        ActivityLogger::log(
+            action: 'export',
+            module: 'operations',
+            description: "Export Manifest Tiket/Visa/Asuransi (.xlsx) paket {$package->name} ({$registrations->count()} jemaah).",
+            subject: $package
+        );
+
+        return response($binary, 200, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition' => 'attachment; filename="Manifest-' . $package->code . '.xlsx"',
+        ]);
+    }
+
+    /**
+     * Cetak Absensi Manasik / Kegiatan (2 kolom rapi siap tanda tangan).
+     */
+    public function attendancePdf(Request $request, Package $package): Response
+    {
+        $registrations = $this->packageRegistrations($package);
+        $title = trim((string) $request->query('title', 'ABSENSI MANASIK')) ?: 'ABSENSI MANASIK';
+        $eventDate = (string) $request->query('date', now()->format('Y-m-d'));
+
+        return ChromePrint::render('print.ops_attendance', [
+            'package' => $package,
+            'registrations' => $registrations,
+            'title' => $title,
+            'eventDate' => $eventDate,
+            'travel' => $this->travelProfile(),
+        ], 'Absensi-' . $package->code, 'A4', 'portrait');
+    }
+
+    /**
+     * Cetak Label Nama Koper & Cover Paspor (grid 3 kolom siap gunting).
+     */
+    public function nameLabelsPdf(Package $package): Response
+    {
+        $registrations = $this->packageRegistrations($package);
+
+        return ChromePrint::render('print.ops_name_labels', [
+            'package' => $package,
+            'registrations' => $registrations,
+            'travel' => $this->travelProfile(),
+        ], 'LabelNamaKoper-' . $package->code, 'A4', 'portrait');
+    }
+
+    /**
+     * Cetak Penanda Pintu Kamar Hotel (dikelompokkan per nomor kamar).
+     */
+    public function roomDoorsPdf(Package $package): Response
+    {
+        $registrations = $this->packageRegistrations($package);
+        $rooms = $registrations
+            ->filter(fn (Registration $r) => trim((string) $r->room_number) !== '')
+            ->groupBy(fn (Registration $r) => trim((string) $r->room_number))
+            ->sortKeys(SORT_NATURAL);
+
+        return ChromePrint::render('print.ops_room_doors', [
+            'package' => $package,
+            'rooms' => $rooms,
+            'travel' => $this->travelProfile(),
+        ], 'PenandaKamar-' . $package->code, 'A4', 'portrait');
+    }
 }
 

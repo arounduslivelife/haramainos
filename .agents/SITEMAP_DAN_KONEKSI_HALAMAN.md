@@ -211,18 +211,22 @@ flowchart LR
 | 49 | Export Manifest CSV | `/print/manifest/{package}/csv` | `print.manifest.csv` | CSV | Aktif |
 | 50 | Export SISKOPATUH `.xlsm` | `/print/ops/{package}/siskopatuh-xlsm` | `print.ops.siskopatuh.xlsm` | XLSM (Injector) | Aktif |
 | 51 | Export SISKOPATUH CSV | `/print/ops/{package}/siskopatuh-csv` | `print.ops.siskopatuh.csv` | CSV | Aktif |
-| 52 | Export Manifest Maskapai | `/print/ops/{package}/airline-manifest-csv` | `print.ops.airline-manifest.csv` | CSV | Aktif |
-| 53 | Export ID Card & No. Koper | `/print/ops/{package}/idcard-luggage-csv` | `print.ops.idcard.csv` | CSV | Aktif |
-| 54 | Export Kekurangan Umroh | `/print/ops/{package}/shortage-csv` | `print.ops.shortage.csv` | CSV | Aktif |
-| 55 | Cetak Rooming List Hotel | `/print/ops/{package}/roomlist-pdf` | `print.ops.roomlist.pdf` | Chrome Print (A4 Portrait) | `HTTP 200` |
-| 56 | Cetak Block Seat Pesawat | `/print/ops/{package}/blockseat-pdf` | `print.ops.blockseat.pdf` | Chrome Print (A4 Portrait) | `HTTP 200` |
-| 57 | Cetak Stiker Koper | `/print/ops/{package}/stickers-pdf` | `print.ops.stickers.pdf` | Chrome Print (A4 Portrait) | `HTTP 200` |
-| 58 | Cetak Daftar Easy Passport | `/print/ops/{package}/easy-passport-pdf` | `print.ops.easy-passport.pdf` | Chrome Print (A4 Landscape) | `HTTP 200` |
-| 59 | Cetak Rekomendasi & SPJJ Paspor | `/print/ops/{package}/rekom-passport-pdf` | `print.ops.rekom-passport.pdf` | Chrome Print (A4 Portrait, 3 Hal) | `HTTP 200` |
-| 60 | Cetak Surat Kuasa Paspor | `/print/ops/{package}/surat-kuasa-pdf` | `print.ops.surat-kuasa.pdf` | Chrome Print (A4 Portrait) | `HTTP 200` |
-| 61 | Cetak Surat Pernyataan Paspor | `/print/ops/{package}/surat-pernyataan-pdf` | `print.ops.surat-pernyataan.pdf` | Chrome Print (A4 Portrait) | `HTTP 200` |
-| 62 | Cetak Surat Penambahan Nama (Bin/Binti) | `/print/ops/{package}/surat-penambahan-nama-pdf` | `print.ops.surat-penambahan-nama.pdf` | Chrome Print (A4 Portrait) | `HTTP 200` |
-| 63 | Cetak Surat Pernyataan Orang Tua | `/print/ops/{package}/surat-orang-tua-pdf` | `print.ops.surat-orang-tua.pdf` | Chrome Print (A4 Portrait) | `HTTP 200` |
+| 52 | Export Manifest Tiket/Visa/Asuransi (`.xlsx`) | `/print/ops/{package}/manifest-xlsx` | `print.ops.manifest.xlsx` | XLSX (Excel Murni) | `HTTP 200` |
+| 53 | Export Manifest Maskapai (`.csv`) | `/print/ops/{package}/airline-manifest-csv` | `print.ops.airline-manifest.csv` | CSV | Aktif |
+| 54 | Export ID Card & No. Koper | `/print/ops/{package}/idcard-luggage-csv` | `print.ops.idcard.csv` | CSV | Aktif |
+| 55 | Export Kekurangan Umroh | `/print/ops/{package}/shortage-csv` | `print.ops.shortage.csv` | CSV | Aktif |
+| 56 | Cetak Rooming List Hotel | `/print/ops/{package}/roomlist-pdf` | `print.ops.roomlist.pdf` | Chrome Print (A4 Portrait) | `HTTP 200` |
+| 57 | Cetak Block Seat Pesawat | `/print/ops/{package}/blockseat-pdf` | `print.ops.blockseat.pdf` | Chrome Print (A4 Portrait) | `HTTP 200` |
+| 58 | Cetak Stiker Koper | `/print/ops/{package}/stickers-pdf` | `print.ops.stickers.pdf` | Chrome Print (A4 Portrait) | `HTTP 200` |
+| 59 | Cetak Absensi Manasik / Kegiatan | `/print/ops/{package}/attendance-pdf` | `print.ops.attendance.pdf` | Chrome Print (A4 Portrait, 2 Kolom) | `HTTP 200` |
+| 60 | Cetak Label Nama Koper & Cover Paspor | `/print/ops/{package}/name-labels-pdf` | `print.ops.name-labels.pdf` | Chrome Print (A4 Portrait, Grid 3 Kolom) | `HTTP 200` |
+| 61 | Cetak Penanda Pintu Kamar Hotel | `/print/ops/{package}/room-doors-pdf` | `print.ops.room-doors.pdf` | Chrome Print (A4 Portrait) | `HTTP 200` |
+| 62 | Cetak Daftar Easy Passport | `/print/ops/{package}/easy-passport-pdf` | `print.ops.easy-passport.pdf` | Chrome Print (A4 Landscape) | `HTTP 200` |
+| 63 | Cetak Rekomendasi & SPJJ Paspor | `/print/ops/{package}/rekom-passport-pdf` | `print.ops.rekom-passport.pdf` | Chrome Print (A4 Portrait, 3 Hal) | `HTTP 200` |
+| 64 | Cetak Surat Kuasa Paspor | `/print/ops/{package}/surat-kuasa-pdf` | `print.ops.surat-kuasa.pdf` | Chrome Print (A4 Portrait) | `HTTP 200` |
+| 65 | Cetak Surat Pernyataan Paspor | `/print/ops/{package}/surat-pernyataan-pdf` | `print.ops.surat-pernyataan.pdf` | Chrome Print (A4 Portrait) | `HTTP 200` |
+| 66 | Cetak Surat Penambahan Nama (Bin/Binti) | `/print/ops/{package}/surat-penambahan-nama-pdf` | `print.ops.surat-penambahan-nama.pdf` | Chrome Print (A4 Portrait) | `HTTP 200` |
+| 67 | Cetak Surat Pernyataan Orang Tua | `/print/ops/{package}/surat-orang-tua-pdf` | `print.ops.surat-orang-tua.pdf` | Chrome Print (A4 Portrait) | `HTTP 200` |
 
 ---
 

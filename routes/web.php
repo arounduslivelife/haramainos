@@ -134,12 +134,16 @@ Route::middleware('ensure.installed')->group(function () {
             // Export & Cetak Operasional Keberangkatan (SISKOPATUH, Maskapai, Roomlist, Seat, Stiker, Surat Paspor)
             Route::get('/ops/{package}/siskopatuh-xlsm', [OperationalPrintController::class, 'siskopatuhXlsm'])->name('ops.siskopatuh.xlsm');
             Route::get('/ops/{package}/siskopatuh-csv', [OperationalPrintController::class, 'siskopatuhCsv'])->name('ops.siskopatuh.csv');
+            Route::get('/ops/{package}/manifest-xlsx', [OperationalPrintController::class, 'manifestXlsx'])->name('ops.manifest.xlsx');
             Route::get('/ops/{package}/airline-manifest-csv', [OperationalPrintController::class, 'airlineManifestCsv'])->name('ops.airline-manifest.csv');
             Route::get('/ops/{package}/idcard-luggage-csv', [OperationalPrintController::class, 'idCardLuggageCsv'])->name('ops.idcard.csv');
             Route::get('/ops/{package}/shortage-csv', [OperationalPrintController::class, 'shortageCsv'])->name('ops.shortage.csv');
             Route::get('/ops/{package}/roomlist-pdf', [OperationalPrintController::class, 'roomListPdf'])->name('ops.roomlist.pdf');
             Route::get('/ops/{package}/blockseat-pdf', [OperationalPrintController::class, 'blockSeatPdf'])->name('ops.blockseat.pdf');
             Route::get('/ops/{package}/stickers-pdf', [OperationalPrintController::class, 'luggageStickersPdf'])->name('ops.stickers.pdf');
+            Route::get('/ops/{package}/attendance-pdf', [OperationalPrintController::class, 'attendancePdf'])->name('ops.attendance.pdf');
+            Route::get('/ops/{package}/name-labels-pdf', [OperationalPrintController::class, 'nameLabelsPdf'])->name('ops.name-labels.pdf');
+            Route::get('/ops/{package}/room-doors-pdf', [OperationalPrintController::class, 'roomDoorsPdf'])->name('ops.room-doors.pdf');
             Route::get('/ops/{package}/easy-passport-pdf', [OperationalPrintController::class, 'easyPassportPdf'])->name('ops.easy-passport.pdf');
             Route::get('/ops/{package}/rekom-passport-pdf', [OperationalPrintController::class, 'rekomPassportPdf'])->name('ops.rekom-passport.pdf');
             Route::get('/ops/{package}/surat-kuasa-pdf', [OperationalPrintController::class, 'suratKuasaPdf'])->name('ops.surat-kuasa.pdf');

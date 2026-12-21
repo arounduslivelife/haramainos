@@ -26,9 +26,13 @@
                         <x-icon name="download" class="w-3.5 h-3.5 shrink-0 text-indigo-600" />
                         <span>Template SISKOPATUH (.csv)</span>
                     </a>
+                    <a href="{{ route('print.ops.manifest.xlsx', $selectedPackage) }}" class="flex items-center gap-2.5 px-3.5 py-2 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 font-semibold">
+                        <x-icon name="download" class="w-3.5 h-3.5 shrink-0 text-emerald-600" />
+                        <span>Manifest Tiket / Visa / Asuransi (.xlsx)</span>
+                    </a>
                     <a href="{{ route('print.ops.airline-manifest.csv', $selectedPackage) }}" class="flex items-center gap-2.5 px-3.5 py-2 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">
                         <x-icon name="download" class="w-3.5 h-3.5 shrink-0 text-slate-500" />
-                        <span>Manifest Maskapai</span>
+                        <span>Manifest Maskapai (.csv)</span>
                     </a>
                     <a href="{{ route('print.ops.idcard.csv', $selectedPackage) }}" class="flex items-center gap-2.5 px-3.5 py-2 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">
                         <x-icon name="download" class="w-3.5 h-3.5 shrink-0 text-slate-500" />
@@ -56,6 +60,18 @@
                     <a href="{{ route('print.ops.stickers.pdf', $selectedPackage) }}" target="_blank" class="flex items-center gap-2.5 px-3.5 py-2 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">
                         <x-icon name="printer" class="w-3.5 h-3.5 shrink-0 text-emerald-600" />
                         <span>Stiker Koper (No. Kamar)</span>
+                    </a>
+                    <a href="{{ route('print.ops.attendance.pdf', $selectedPackage) }}" target="_blank" class="flex items-center gap-2.5 px-3.5 py-2 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">
+                        <x-icon name="printer" class="w-3.5 h-3.5 shrink-0 text-emerald-600" />
+                        <span>Absensi Manasik / Kegiatan</span>
+                    </a>
+                    <a href="{{ route('print.ops.name-labels.pdf', $selectedPackage) }}" target="_blank" class="flex items-center gap-2.5 px-3.5 py-2 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">
+                        <x-icon name="printer" class="w-3.5 h-3.5 shrink-0 text-emerald-600" />
+                        <span>Label Nama Koper &amp; Cover Paspor</span>
+                    </a>
+                    <a href="{{ route('print.ops.room-doors.pdf', $selectedPackage) }}" target="_blank" class="flex items-center gap-2.5 px-3.5 py-2 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">
+                        <x-icon name="printer" class="w-3.5 h-3.5 shrink-0 text-emerald-600" />
+                        <span>Penanda Pintu Kamar Hotel</span>
                     </a>
                 </div>
             </div>
