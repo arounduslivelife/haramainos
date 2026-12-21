@@ -84,14 +84,24 @@
             notes: '',
             fileUrl: '',
             isPdf: false,
-            detailUrl: ''
+            detailUrl: '',
+            passportNumber: '',
+            passportName: '',
+            passportIssueDate: '',
+            passportExpiryDate: '',
+            passportOffice: '',
+            vaccineStatus: 'belum',
+            vaccineExpiryDate: '',
+            vaccineDoses: ''
         },
         newFilePreview: '',
         newFileName: '',
         newFileIsPdf: false,
         openDocModal(payload) {
             this.docData = payload;
-            this.docEditMode = !payload.fileUrl;
+            const needsQuickFill = (payload.docCode === 'DOC-VAKSIN' && !payload.vaccineExpiryDate)
+                || (payload.docCode === 'DOC-PASPOR' && !payload.passportExpiryDate);
+            this.docEditMode = !payload.fileUrl || needsQuickFill;
             this.clearNewDocFile();
             this.docModalOpen = true;
         },
@@ -292,6 +302,14 @@
                                                 'fileUrl' => $docFileUrl,
                                                 'isPdf' => $docFilePath ? str_ends_with(strtolower($docFilePath), '.pdf') : false,
                                                 'detailUrl' => route('registrations.show', $reg),
+                                                'passportNumber' => $pp?->passport_number ?? '',
+                                                'passportName' => $pp?->passport_name ?? '',
+                                                'passportIssueDate' => $pp?->issue_date?->format('Y-m-d') ?? '',
+                                                'passportExpiryDate' => $pp?->expiry_date?->format('Y-m-d') ?? '',
+                                                'passportOffice' => $pp?->issuing_office ?? '',
+                                                'vaccineStatus' => $p->vaccine_status ?? 'belum',
+                                                'vaccineExpiryDate' => $p->vaccine_expiry_date?->format('Y-m-d') ?? '',
+                                                'vaccineDoses' => $p->vaccine_doses ?? '',
                                             ];
                                         @endphp
                                         <td class="px-2 py-2.5 text-center">
@@ -861,6 +879,73 @@
                 {{-- Mode 2: Form Input / Upload Cepat (jika belum ada file atau klik Ganti/Edit) --}}
                 <form x-show="docEditMode || !docData.fileUrl" method="POST" :action="docData.action" enctype="multipart/form-data" class="space-y-4">
                     @csrf
+
+                    {{-- Tampilkan foto arsip di atas form agar admin bisa membaca tanggal/nomor langsung dari foto! --}}
+                    <div x-show="docData.fileUrl && !docData.isPdf" class="rounded-xl overflow-hidden border border-slate-200 bg-slate-100 flex items-center justify-center max-h-56 relative">
+                        <img :src="docData.fileUrl" :alt="docData.docName" class="max-h-56 w-auto object-contain">
+                        <a :href="docData.fileUrl" target="_blank" title="Buka Ukuran Penuh"
+                           class="absolute top-2 right-2 px-2 py-1 rounded-lg bg-slate-900/75 text-white text-[10px] font-semibold hover:bg-slate-900">
+                            Perbesar
+                        </a>
+                    </div>
+
+                    {{-- Kolom Khusus PASPOR (DOC-PASPOR) --}}
+                    <div x-show="docData.docCode === 'DOC-PASPOR'" class="p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-200 space-y-2.5">
+                        <div class="text-xs font-bold text-emerald-900">Data Paspor Jemaah</div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Nomor Paspor</label>
+                                <input type="text" name="passport_number" x-model="docData.passportNumber" placeholder="Contoh: Y2532958"
+                                       class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono uppercase bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Nama di Paspor</label>
+                                <input type="text" name="passport_name" x-model="docData.passportName" placeholder="Sesuai halaman paspor"
+                                       class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs uppercase bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Tgl Terbit (DOI)</label>
+                                <input type="date" name="passport_issue_date" x-model="docData.passportIssueDate"
+                                       class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Berlaku Sampai (Expired / DOE)</label>
+                                <input type="date" name="passport_expiry_date" x-model="docData.passportExpiryDate"
+                                       class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Kantor / Kota Penerbit Paspor</label>
+                                <input type="text" name="passport_issuing_office" x-model="docData.passportOffice" placeholder="Contoh: CIREBON / TEGAL"
+                                       class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs uppercase bg-white">
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- Kolom Khusus VAKSIN (DOC-VAKSIN) --}}
+                    <div x-show="docData.docCode === 'DOC-VAKSIN'" class="p-3.5 rounded-xl bg-sky-50/60 border border-sky-200 space-y-2.5">
+                        <div class="text-xs font-bold text-sky-900">Data Vaksin Jemaah (Baca Langsung dari Foto di Atas)</div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Status Vaksin</label>
+                                <select name="vaccine_status" x-model="docData.vaccineStatus"
+                                        class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+                                    <option value="aktif">Aktif</option>
+                                    <option value="belum">Belum Vaksin</option>
+                                    <option value="expired">Expired</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Berlaku Sampai (Expired)</label>
+                                <input type="date" name="vaccine_expiry_date" x-model="docData.vaccineExpiryDate"
+                                       class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Dosis / Jenis Vaksin</label>
+                                <input type="text" name="vaccine_doses" x-model="docData.vaccineDoses" placeholder="Contoh: Meningitis + Polio"
+                                       class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                            </div>
+                        </div>
+                    </div>
                     <div class="flex items-center justify-between gap-3 flex-wrap p-3 rounded-xl bg-slate-50 border border-slate-200">
                         <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
                             <input type="checkbox" name="is_submitted" value="1" x-model="docData.isDone"

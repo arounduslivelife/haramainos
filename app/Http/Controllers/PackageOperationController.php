@@ -299,6 +299,16 @@ class PackageOperationController extends Controller
             'printed_name' => ['nullable', 'string', 'max:150'],
             'notes' => ['nullable', 'string', 'max:255'],
             'file' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:10240'],
+            // Field opsional khusus DOC-PASPOR
+            'passport_number' => ['nullable', 'string', 'max:40'],
+            'passport_name' => ['nullable', 'string', 'max:150'],
+            'passport_issue_date' => ['nullable', 'date'],
+            'passport_expiry_date' => ['nullable', 'date'],
+            'passport_issuing_office' => ['nullable', 'string', 'max:120'],
+            // Field opsional khusus DOC-VAKSIN
+            'vaccine_status' => ['nullable', 'in:belum,aktif,expired'],
+            'vaccine_expiry_date' => ['nullable', 'date'],
+            'vaccine_doses' => ['nullable', 'string', 'max:80'],
         ]);
 
         $docEq = RegistrationEquipment::firstOrCreate(
@@ -322,9 +332,15 @@ class PackageOperationController extends Controller
             $filePath = $request->file('file')->store('documents', 'public');
         }
 
+        $ppNo = strtoupper(trim((string) ($validated['passport_number'] ?? '')));
         $isSubmitted = $request->hasFile('file')
+            || ($equipmentItem->code === 'DOC-PASPOR' && $ppNo !== '')
             ? true
             : (bool) ($validated['is_submitted'] ?? false);
+
+        if ($equipmentItem->code === 'DOC-VAKSIN' && ! empty($validated['vaccine_status'])) {
+            $isSubmitted = $validated['vaccine_status'] === 'aktif';
+        }
 
         $docEq->update([
             'ownership' => $validated['ownership'] ?? $docEq->ownership,
@@ -342,13 +358,44 @@ class PackageOperationController extends Controller
         if ($pilgrim) {
             if ($equipmentItem->code === 'DOC-KTP' && $request->hasFile('file') && $ext !== 'pdf') {
                 $pilgrim->update(['ktp_photo_path' => $filePath]);
-            } elseif ($equipmentItem->code === 'DOC-PASPOR' && $request->hasFile('file') && $ext !== 'pdf') {
+            } elseif ($equipmentItem->code === 'DOC-PASPOR') {
                 $pp = $registration->passport ?? $pilgrim->activePassport;
-                if ($pp) {
+                if ($ppNo !== '') {
+                    if ($pp) {
+                        $pp->update([
+                            'passport_number' => $ppNo,
+                            'passport_name' => trim((string) ($validated['passport_name'] ?? '')) ?: $pp->passport_name,
+                            'issuing_office' => trim((string) ($validated['passport_issuing_office'] ?? '')) ?: $pp->issuing_office,
+                            'issue_date' => $validated['passport_issue_date'] ?? $pp->issue_date,
+                            'expiry_date' => $validated['passport_expiry_date'] ?? $pp->expiry_date,
+                            'photo_path' => ($request->hasFile('file') && $ext !== 'pdf') ? $filePath : $pp->photo_path,
+                        ]);
+                    } else {
+                        $pilgrim->passports()->update(['is_active' => false]);
+                        $pp = $pilgrim->passports()->create([
+                            'passport_number' => $ppNo,
+                            'passport_name' => trim((string) ($validated['passport_name'] ?? '')) ?: null,
+                            'issuing_office' => trim((string) ($validated['passport_issuing_office'] ?? '')) ?: null,
+                            'issue_date' => $validated['passport_issue_date'] ?? null,
+                            'expiry_date' => $validated['passport_expiry_date'] ?? null,
+                            'photo_path' => ($request->hasFile('file') && $ext !== 'pdf') ? $filePath : null,
+                            'is_active' => true,
+                        ]);
+                    }
+                    if ($registration->pilgrim_passport_id !== $pp->id) {
+                        $registration->update(['pilgrim_passport_id' => $pp->id]);
+                    }
+                } elseif ($pp && $request->hasFile('file') && $ext !== 'pdf') {
                     $pp->update(['photo_path' => $filePath]);
                 }
             } elseif ($equipmentItem->code === 'DOC-VAKSIN') {
-                $pilgrim->update(['vaccine_status' => $isSubmitted ? 'aktif' : 'belum']);
+                $pilgrim->update([
+                    'vaccine_status' => $validated['vaccine_status'] ?? ($isSubmitted ? 'aktif' : 'belum'),
+                    'vaccine_expiry_date' => $validated['vaccine_expiry_date'] ?? $pilgrim->vaccine_expiry_date,
+                    'vaccine_doses' => array_key_exists('vaccine_doses', $validated)
+                        ? (trim((string) ($validated['vaccine_doses'] ?? '')) ?: null)
+                        : $pilgrim->vaccine_doses,
+                ]);
             }
         }
 
