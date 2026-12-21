@@ -70,6 +70,16 @@
                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
                 </div>
             </div>
+            @if ($package->exists)
+                <div class="sm:col-span-2">
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Status Paket</label>
+                    <select name="status" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white font-semibold">
+                        <option value="open" @selected(old('status', $package->status) === 'open')>Buka Pendaftaran (Aktif — tampil di Dashboard)</option>
+                        <option value="departed" @selected(old('status', $package->status) === 'departed')>Sudah Berangkat (Departed)</option>
+                        <option value="completed" @selected(old('status', $package->status) === 'completed')>Selesai / Arsip (Completed)</option>
+                    </select>
+                </div>
+            @endif
             <div class="sm:col-span-2">
                 <label class="block text-sm font-medium text-slate-700 mb-1">Keterangan / Fasilitas <span class="text-xs text-slate-400">(opsional)</span></label>
                 <textarea name="description" rows="3" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">{{ old('description', $package->description) }}</textarea>

@@ -197,10 +197,19 @@
                                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono uppercase bg-white">
                         </div>
                     </div>
-                    <div>
-                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Harga Paket per Jemaah (opsional, Rp)</label>
-                        <input type="text" name="package_price" data-rupiah placeholder="0"
-                               class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Status Paket</label>
+                            <select name="package_status" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white font-semibold">
+                                <option value="completed">Selesai / Arsip Paket Lama</option>
+                                <option value="open">Buka Pendaftaran (Aktif di Dashboard)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Harga Paket per Jemaah (opsional, Rp)</label>
+                            <input type="text" name="package_price" data-rupiah placeholder="0"
+                                   class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                        </div>
                     </div>
                 </div>
 

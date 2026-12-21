@@ -515,6 +515,7 @@ class PilgrimController extends Controller
             'package_name' => ['nullable', 'string', 'max:180'],
             'package_code' => ['nullable', 'string', 'max:40'],
             'package_type' => ['nullable', 'in:umroh,haji'],
+            'package_status' => ['nullable', 'in:completed,open'],
             'departure_date' => ['nullable', 'date'],
             'package_price' => ['nullable', 'string', 'max:30'],
             'file' => ['required', 'file', 'max:10240', function ($attr, $value, $fail) {
@@ -551,6 +552,7 @@ class PilgrimController extends Controller
 
         $formPkgCode = strtoupper(trim((string) ($validated['package_code'] ?? '')));
         $formPkgType = ($validated['package_type'] ?? 'umroh') === 'haji' ? 'haji' : 'umroh';
+        $formPkgStatus = ($validated['package_status'] ?? 'completed') === 'open' ? 'open' : 'completed';
         $formDepDate = ! empty($validated['departure_date']) ? $validated['departure_date'] : now()->subMonth()->format('Y-m-d');
         $formPrice = (float) preg_replace('/\D/', '', (string) ($validated['package_price'] ?? '0'));
 
@@ -571,7 +573,7 @@ class PilgrimController extends Controller
             'skipped' => 0,
         ];
 
-        DB::transaction(function () use ($rows, $xlsx, $isSiskopatuh, $formPkgName, $defaultPkgCode, $formPkgType, $formDepDate, $formPrice, &$stats) {
+        DB::transaction(function () use ($rows, $xlsx, $isSiskopatuh, $formPkgName, $defaultPkgCode, $formPkgType, $formPkgStatus, $formDepDate, $formPrice, &$stats) {
             $regSeq = (int) Registration::max('id');
 
             foreach ($rows as $row) {
@@ -733,7 +735,7 @@ class PilgrimController extends Controller
                         'quota' => max(45, count($rows)),
                         'base_price' => $price,
                         'default_room_type' => 'quad',
-                        'status' => 'completed',
+                        'status' => $formPkgStatus,
                         'description' => $isSiskopatuh
                             ? 'Paket historis (hasil import Template SISKOPATUH .xlsm).'
                             : 'Paket historis (hasil import arsip alumni).',
@@ -767,7 +769,7 @@ class PilgrimController extends Controller
                     'remaining_balance' => 0,
                     'payment_status' => 'paid',
                     'equipment_status' => 'completed',
-                    'status' => 'departed',
+                    'status' => $formPkgStatus === 'open' ? 'active' : 'departed',
                     'notes' => $isSiskopatuh
                         ? 'Arsip historis (import Template SISKOPATUH .xlsm — tanpa jurnal & tanpa potong stok).'
                         : 'Arsip historis (import .xlsx — tanpa jurnal & tanpa potong stok).',

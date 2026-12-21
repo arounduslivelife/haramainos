@@ -62,6 +62,7 @@ class PackageController extends Controller
             'muthawif_name' => ['nullable', 'string', 'max:120'],
             'muthawif_phone' => ['nullable', 'string', 'max:40'],
             'pic_phone' => ['nullable', 'string', 'max:40'],
+            'status' => ['nullable', 'in:open,departed,completed'],
             'description' => ['nullable', 'string'],
             'banner' => ['nullable', 'image', 'max:5120'],
             'equipments' => ['nullable', 'array'],
@@ -151,6 +152,7 @@ class PackageController extends Controller
             'muthawif_name' => ['nullable', 'string', 'max:120'],
             'muthawif_phone' => ['nullable', 'string', 'max:40'],
             'pic_phone' => ['nullable', 'string', 'max:40'],
+            'status' => ['nullable', 'in:open,departed,completed'],
             'description' => ['nullable', 'string'],
             'banner' => ['nullable', 'image', 'max:5120'],
             'equipments' => ['nullable', 'array'],
@@ -183,6 +185,7 @@ class PackageController extends Controller
                 'muthawif_name' => $validated['muthawif_name'] ?? null,
                 'muthawif_phone' => $validated['muthawif_phone'] ?? null,
                 'pic_phone' => $validated['pic_phone'] ?? null,
+                'status' => $validated['status'] ?? $package->status,
                 'description' => $validated['description'] ?? null,
                 'banner_path' => $bannerPath,
             ]);
