@@ -206,7 +206,19 @@ class DashboardController extends Controller
         }
 
         // 4. Checklist Dokumen Persyaratan yang belum selesai
-        $missingDocs = $reg->equipments->filter(fn ($e) => $e->equipmentItem?->isDocument() && ! $e->is_submitted);
+        $missingDocs = $reg->equipments->filter(function ($e) use ($pp, $vStatus) {
+            if (! $e->equipmentItem?->isDocument() || $e->is_submitted) {
+                return false;
+            }
+            if ($e->equipmentItem->code === 'DOC-PASPOR' && $pp !== null) {
+                return false;
+            }
+            if ($e->equipmentItem->code === 'DOC-VAKSIN' && $vStatus === 'aktif') {
+                return false;
+            }
+
+            return true;
+        });
         foreach ($missingDocs as $docEq) {
             $docName = $docEq->equipmentItem?->name ?? 'Dokumen';
             $actionHint = $docEq->ownership === 'company'

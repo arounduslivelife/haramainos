@@ -219,9 +219,14 @@
                                         </div>
                                     </td>
                                     @foreach ($docItems as $doc)
-                                        @php $de = $docMap->get($doc->id); @endphp
+                                        @php
+                                            $de = $docMap->get($doc->id);
+                                            $isDocDone = ($de && $de->is_submitted)
+                                                || ($doc->code === 'DOC-PASPOR' && $pp !== null)
+                                                || ($doc->code === 'DOC-VAKSIN' && $vStatus === 'aktif');
+                                        @endphp
                                         <td class="px-2 py-2.5 text-center">
-                                            @if ($de && $de->is_submitted)
+                                            @if ($isDocDone)
                                                 <span title="{{ $doc->name }}: Lengkap" class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 inline-flex items-center justify-center shrink-0">
                                                     <x-icon name="check" class="w-3.5 h-3.5" />
                                                 </span>

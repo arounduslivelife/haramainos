@@ -253,6 +253,15 @@ class ImportCenterController extends Controller
                             'expiry_date' => $doe ?: $pp->expiry_date,
                         ]);
                     }
+                    if ($pp) {
+                        $pasporDocId = EquipmentItem::where('code', 'DOC-PASPOR')->value('id');
+                        if ($pasporDocId) {
+                            RegistrationEquipment::updateOrCreate(
+                                ['registration_id' => $reg->id, 'equipment_item_id' => $pasporDocId],
+                                ['ownership' => 'self', 'qty_required' => 1, 'is_submitted' => true, 'verified_by' => Auth::id(), 'verified_at' => now()]
+                            );
+                        }
+                    }
 
                     $ket = trim((string) ($colKet !== null ? ($r[$colKet] ?? '') : ''));
                     if ($ket !== '' && strtoupper($ket) !== 'SINGLE') {
