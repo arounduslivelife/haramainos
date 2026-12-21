@@ -143,7 +143,7 @@ flowchart LR
 | 10 | Form Registrasi Jemaah | `GET /registrations/create` | `registrations.create` | `HTTP 200` | Live search NIK/Nama (`pilgrims.search`), OCR KTP (`ocr.scan`), foto dokumen kamera/galeri, pilih paket / tabungan. |
 | 11 | Detail Registrasi | `GET /registrations/{registration}` | `registrations.show` | `HTTP 200` | Checklist dokumen + kamera/galeri, tautkan paspor, ganti paket, `payments.create`, `handovers.create`, `print.registration`, `print.payment`, `print.handover`. |
 | 12 | Operasional Paket | `GET /operations` | `operations.index` | `HTTP 200` | 4 tab (Room & Seat, ID Card & Koper, Vaksin, Easy Passport) + dropdown Cetak & Export (14 endpoint). |
-| 13 | Data Jemaah & Paspor | `GET /pilgrims` | `pilgrims.index` | `HTTP 200` | `pilgrims.create`, `pilgrims.show`, `registrations.create`, **Import Data Historis `.xlsx`** (`pilgrims.import-template`, `pilgrims.import-xlsx`) (total transaksi termasuk mutasi tabungan). |
+| 13 | Data Jemaah & Paspor | `GET /pilgrims` | `pilgrims.index` | `HTTP 200` | `pilgrims.create`, `pilgrims.show`, `registrations.create`, **Import Data Historis `.xlsm` (SISKOPATUH) & `.xlsx`** (`pilgrims.import-template`, `pilgrims.import-xlsx`) (total transaksi termasuk mutasi tabungan). |
 | 14 | Tambah Jemaah | `GET /pilgrims/create` | `pilgrims.create` | `HTTP 200` | OCR KTP, input paspor awal. |
 | 15 | Profil & Riwayat Jemaah | `GET /pilgrims/{pilgrim}` | `pilgrims.show` | `HTTP 200` | `pilgrims.edit`, riwayat paspor (OCR/tambah/aktifkan), riwayat registrasi (`registrations.show`), saldo & mutasi tabungan. |
 | 16 | Edit Jemaah | `GET /pilgrims/{pilgrim}/edit` | `pilgrims.edit` | `HTTP 200` | Kembali ke `pilgrims.show`. |

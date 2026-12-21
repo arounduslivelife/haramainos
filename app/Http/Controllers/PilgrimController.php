@@ -506,14 +506,21 @@ class PilgrimController extends Controller
     }
 
     /**
-     * Import massal Data Jemaah Lama & Paket Historis (.xlsx) — TANPA jurnal akuntansi & TANPA potong stok gudang.
+     * Import massal Data Jemaah Lama & Paket Historis (.xlsm SISKOPATUH / .xlsx) — TANPA jurnal akuntansi & TANPA potong stok gudang.
      */
     public function importHistoricalXlsx(Request $request, SimpleXlsxService $xlsx): RedirectResponse
     {
-        $request->validate([
+        $validated = $request->validate([
+            'import_mode' => ['nullable', 'in:siskopatuh,template'],
+            'package_name' => ['nullable', 'string', 'max:180'],
+            'package_code' => ['nullable', 'string', 'max:40'],
+            'package_type' => ['nullable', 'in:umroh,haji'],
+            'departure_date' => ['nullable', 'date'],
+            'package_price' => ['nullable', 'string', 'max:30'],
             'file' => ['required', 'file', 'max:10240', function ($attr, $value, $fail) {
-                if (strtolower($value->getClientOriginalExtension()) !== 'xlsx') {
-                    $fail('File harus berformat Excel (.xlsx).');
+                $ext = strtolower($value->getClientOriginalExtension());
+                if (! in_array($ext, ['xlsx', 'xlsm'], true)) {
+                    $fail('File harus berformat Excel (.xlsm atau .xlsx).');
                 }
             }],
         ]);
@@ -530,6 +537,32 @@ class PilgrimController extends Controller
                 ->with('error', 'File Excel kosong atau tidak memiliki baris data di bawah header.');
         }
 
+        // Deteksi otomatis apakah file menggunakan format Template SISKOPATUH (.xlsm)
+        $firstRow = $rows[0];
+        $isSiskopatuh = array_key_exists('no_identitas', $firstRow)
+            || array_key_exists('nama_sesuai_dengan_nama_pada_kartu_vaksin', $firstRow)
+            || array_key_exists('title', $firstRow);
+
+        $formPkgName = trim((string) ($validated['package_name'] ?? ''));
+        if ($isSiskopatuh && $formPkgName === '') {
+            return redirect()->route('pilgrims.index')
+                ->with('error', 'Nama Paket wajib diisi sebelum mengunggah file Template SISKOPATUH (.xlsm).');
+        }
+
+        $formPkgCode = strtoupper(trim((string) ($validated['package_code'] ?? '')));
+        $formPkgType = ($validated['package_type'] ?? 'umroh') === 'haji' ? 'haji' : 'umroh';
+        $formDepDate = ! empty($validated['departure_date']) ? $validated['departure_date'] : now()->subMonth()->format('Y-m-d');
+        $formPrice = (float) preg_replace('/\D/', '', (string) ($validated['package_price'] ?? '0'));
+
+        // Jika mode SISKOPATUH & kode paket kosong, buat kode otomatis unik atau pakai paket bernama sama
+        $defaultPkgCode = $formPkgCode;
+        if ($isSiskopatuh && $defaultPkgCode === '') {
+            $existingByName = Package::where('name', $formPkgName)->first();
+            $defaultPkgCode = $existingByName
+                ? $existingByName->code
+                : ('HIST-' . date('Ym', strtotime($formDepDate)) . '-' . strtoupper(substr(md5($formPkgName . $formDepDate), 0, 4)));
+        }
+
         $stats = [
             'pilgrims_created' => 0,
             'pilgrims_reused' => 0,
@@ -538,23 +571,92 @@ class PilgrimController extends Controller
             'skipped' => 0,
         ];
 
-        DB::transaction(function () use ($rows, $xlsx, &$stats) {
+        DB::transaction(function () use ($rows, $xlsx, $isSiskopatuh, $formPkgName, $defaultPkgCode, $formPkgType, $formDepDate, $formPrice, &$stats) {
             $regSeq = (int) Registration::max('id');
 
             foreach ($rows as $row) {
-                $rawNik = preg_replace('/\D/', '', (string) ($row['nik'] ?? ''));
-                $fullName = trim((string) ($row['nama_lengkap'] ?? ''));
-                $pkgCode = strtoupper(trim((string) ($row['kode_paket'] ?? '')));
-                $pkgName = trim((string) ($row['nama_paket'] ?? ''));
+                if ($isSiskopatuh) {
+                    $rawNik = preg_replace('/\D/', '', (string) ($row['no_identitas'] ?? ''));
+                    $fullName = trim((string) ($row['nama_sesuai_dengan_nama_pada_kartu_vaksin'] ?? $row['nama'] ?? ''));
+                    $pkgCode = $defaultPkgCode;
+                    $pkgName = $formPkgName;
+
+                    $titleRaw = strtoupper(trim((string) ($row['title'] ?? 'TUAN')));
+                    $gender = (str_contains($titleRaw, 'NYONYA') || str_contains($titleRaw, 'NONA') || str_contains($titleRaw, 'MRS') || str_contains($titleRaw, 'MISS') || $titleRaw === 'P')
+                        ? 'P'
+                        : 'L';
+
+                    $rawKk = '';
+                    $birthPlace = trim((string) ($row['tempat_lahir'] ?? '')) ?: null;
+                    $birthDate = $xlsx->parseExcelDate($row['tanggal_lahir_yyyy_mm_dd'] ?? $row['tanggal_lahir'] ?? null);
+                    $address = trim((string) ($row['alamat'] ?? '')) ?: null;
+                    $province = trim((string) ($row['provinsi'] ?? '')) ?: null;
+                    $city = trim((string) ($row['kabupaten'] ?? '')) ?: null;
+                    $district = trim((string) ($row['kecamatan'] ?? '')) ?: null;
+                    $village = trim((string) ($row['kelurahan'] ?? '')) ?: null;
+                    $homePhone = trim((string) ($row['no_telepon'] ?? '')) ?: null;
+                    $phone = trim((string) ($row['no_hp'] ?? '')) ?: null;
+                    $nationality = strtoupper(trim((string) ($row['kewarganegaraan'] ?? 'WNI'))) ?: 'WNI';
+                    $maritalStatus = strtoupper(trim((string) ($row['status_pernikahan'] ?? ''))) ?: null;
+                    $education = strtoupper(trim((string) ($row['pendidikan'] ?? ''))) ?: null;
+                    $occupation = strtoupper(trim((string) ($row['pekerjaan'] ?? ''))) ?: null;
+                    $fatherName = trim((string) ($row['nama_ayah'] ?? '')) ?: null;
+                    $motherName = null;
+
+                    $ppNo = strtoupper(trim((string) ($row['no_paspor'] ?? '')));
+                    $ppName = trim((string) ($row['nama_paspor'] ?? '')) ?: null;
+                    $ppIssueDate = $xlsx->parseExcelDate($row['tanggal_dikeluarkan_paspor_yyyy_mm_dd'] ?? $row['tanggal_dikeluarkan_paspor'] ?? null);
+                    $ppExpiryDate = $xlsx->parseExcelDate($row['tgl_expired_paspor'] ?? null);
+                    $ppCity = trim((string) ($row['kota_paspor'] ?? '')) ?: null;
+
+                    $depDate = $formDepDate;
+                    $price = $formPrice;
+                    $pkgType = $formPkgType;
+                    $roomType = 'quad';
+                } else {
+                    $rawNik = preg_replace('/\D/', '', (string) ($row['nik'] ?? ''));
+                    $fullName = trim((string) ($row['nama_lengkap'] ?? ''));
+                    $pkgCode = strtoupper(trim((string) ($row['kode_paket'] ?? ''))) ?: $defaultPkgCode;
+                    $pkgName = trim((string) ($row['nama_paket'] ?? '')) ?: $formPkgName;
+
+                    $genderRaw = strtoupper(trim((string) ($row['jenis_kelamin'] ?? 'L')));
+                    $gender = str_starts_with($genderRaw, 'P') || str_starts_with($genderRaw, 'W') ? 'P' : 'L';
+                    $rawKk = preg_replace('/\D/', '', (string) ($row['no_kk'] ?? ''));
+
+                    $birthPlace = trim((string) ($row['tempat_lahir'] ?? '')) ?: null;
+                    $birthDate = $xlsx->parseExcelDate($row['tanggal_lahir'] ?? null);
+                    $address = trim((string) ($row['alamat'] ?? '')) ?: null;
+                    $province = trim((string) ($row['provinsi'] ?? '')) ?: null;
+                    $city = trim((string) ($row['kabupaten'] ?? '')) ?: null;
+                    $district = trim((string) ($row['kecamatan'] ?? '')) ?: null;
+                    $village = trim((string) ($row['kelurahan'] ?? '')) ?: null;
+                    $homePhone = trim((string) ($row['no_telepon'] ?? '')) ?: null;
+                    $phone = trim((string) ($row['no_hp'] ?? '')) ?: null;
+                    $nationality = 'WNI';
+                    $maritalStatus = null;
+                    $education = null;
+                    $occupation = null;
+                    $fatherName = trim((string) ($row['nama_ayah'] ?? '')) ?: null;
+                    $motherName = trim((string) ($row['nama_ibu'] ?? '')) ?: null;
+
+                    $ppNo = strtoupper(trim((string) ($row['no_paspor'] ?? '')));
+                    $ppName = null;
+                    $ppIssueDate = null;
+                    $ppExpiryDate = $xlsx->parseExcelDate($row['tgl_expired_paspor'] ?? null);
+                    $ppCity = null;
+
+                    $depDate = $xlsx->parseExcelDate($row['tanggal_berangkat'] ?? null) ?? $formDepDate;
+                    $price = (float) preg_replace('/\D/', '', (string) ($row['harga_paket'] ?? '0'));
+                    $pkgTypeRaw = strtolower(trim((string) ($row['jenis_paket'] ?? $formPkgType)));
+                    $pkgType = str_contains($pkgTypeRaw, 'haji') ? 'haji' : 'umroh';
+                    $roomRaw = strtolower(trim((string) ($row['tipe_kamar'] ?? 'quad')));
+                    $roomType = in_array($roomRaw, ['quad', 'triple', 'double'], true) ? $roomRaw : 'quad';
+                }
 
                 if ($rawNik === '' || $fullName === '' || $pkgCode === '' || $pkgName === '') {
                     $stats['skipped']++;
                     continue;
                 }
-
-                $genderRaw = strtoupper(trim((string) ($row['jenis_kelamin'] ?? 'L')));
-                $gender = str_starts_with($genderRaw, 'P') || str_starts_with($genderRaw, 'W') ? 'P' : 'L';
-                $rawKk = preg_replace('/\D/', '', (string) ($row['no_kk'] ?? ''));
 
                 // 1. Cari atau buat Jemaah (anti-duplikat berdasarkan NIK)
                 $pilgrim = Pilgrim::where('nik', $rawNik)->first();
@@ -562,8 +664,20 @@ class PilgrimController extends Controller
                     $stats['pilgrims_reused']++;
                     $pilgrim->update([
                         'no_kk' => $pilgrim->no_kk ?: ($rawKk !== '' ? $rawKk : null),
-                        'phone' => $pilgrim->phone ?: (trim((string) ($row['no_hp'] ?? '')) ?: null),
-                        'address' => $pilgrim->address ?: (trim((string) ($row['alamat'] ?? '')) ?: null),
+                        'birth_place' => $pilgrim->birth_place ?: $birthPlace,
+                        'birth_date' => $pilgrim->birth_date ?: $birthDate,
+                        'phone' => $pilgrim->phone ?: $phone,
+                        'home_phone' => $pilgrim->home_phone ?: $homePhone,
+                        'address' => $pilgrim->address ?: $address,
+                        'province' => $pilgrim->province ?: $province,
+                        'city' => $pilgrim->city ?: $city,
+                        'district' => $pilgrim->district ?: $district,
+                        'village' => $pilgrim->village ?: $village,
+                        'father_name' => $pilgrim->father_name ?: $fatherName,
+                        'mother_name' => $pilgrim->mother_name ?: $motherName,
+                        'marital_status' => $pilgrim->marital_status ?: $maritalStatus,
+                        'education' => $pilgrim->education ?: $education,
+                        'occupation' => $pilgrim->occupation ?: $occupation,
                     ]);
                 } else {
                     $pilgrim = Pilgrim::create([
@@ -571,12 +685,21 @@ class PilgrimController extends Controller
                         'no_kk' => $rawKk !== '' ? $rawKk : null,
                         'full_name' => $fullName,
                         'gender' => $gender,
-                        'birth_place' => trim((string) ($row['tempat_lahir'] ?? '')) ?: null,
-                        'birth_date' => $xlsx->parseExcelDate($row['tanggal_lahir'] ?? null),
-                        'phone' => trim((string) ($row['no_hp'] ?? '')) ?: null,
-                        'address' => trim((string) ($row['alamat'] ?? '')) ?: null,
-                        'father_name' => trim((string) ($row['nama_ayah'] ?? '')) ?: null,
-                        'mother_name' => trim((string) ($row['nama_ibu'] ?? '')) ?: null,
+                        'birth_place' => $birthPlace,
+                        'birth_date' => $birthDate,
+                        'phone' => $phone,
+                        'home_phone' => $homePhone,
+                        'address' => $address,
+                        'province' => $province,
+                        'city' => $city,
+                        'district' => $district,
+                        'village' => $village,
+                        'nationality' => $nationality,
+                        'marital_status' => $maritalStatus,
+                        'education' => $education,
+                        'occupation' => $occupation,
+                        'father_name' => $fatherName,
+                        'mother_name' => $motherName,
                         'umroh_history' => '1_kali',
                     ]);
                     $stats['pilgrims_created']++;
@@ -584,25 +707,22 @@ class PilgrimController extends Controller
 
                 // 2. Paspor historis (opsional)
                 $passport = null;
-                $ppNo = strtoupper(trim((string) ($row['no_paspor'] ?? '')));
                 if ($ppNo !== '' && $ppNo !== '-') {
                     $passport = $pilgrim->passports()->where('passport_number', $ppNo)->first();
                     if (! $passport) {
                         $hasActive = $pilgrim->passports()->where('is_active', true)->exists();
                         $passport = $pilgrim->passports()->create([
                             'passport_number' => $ppNo,
-                            'expiry_date' => $xlsx->parseExcelDate($row['tgl_expired_paspor'] ?? null),
+                            'passport_name' => $ppName,
+                            'issuing_office' => $ppCity,
+                            'issue_date' => $ppIssueDate,
+                            'expiry_date' => $ppExpiryDate,
                             'is_active' => ! $hasActive,
                         ]);
                     }
                 }
 
                 // 3. Paket historis (status = completed)
-                $depDate = $xlsx->parseExcelDate($row['tanggal_berangkat'] ?? null) ?? now()->subYear()->format('Y-m-d');
-                $price = (float) preg_replace('/\D/', '', (string) ($row['harga_paket'] ?? '0'));
-                $pkgTypeRaw = strtolower(trim((string) ($row['jenis_paket'] ?? 'umroh')));
-                $pkgType = str_contains($pkgTypeRaw, 'haji') ? 'haji' : 'umroh';
-
                 $package = Package::where('code', $pkgCode)->first();
                 if (! $package) {
                     $package = Package::create([
@@ -610,11 +730,13 @@ class PilgrimController extends Controller
                         'name' => $pkgName,
                         'type' => $pkgType,
                         'departure_date' => $depDate,
-                        'quota' => 45,
+                        'quota' => max(45, count($rows)),
                         'base_price' => $price,
                         'default_room_type' => 'quad',
                         'status' => 'completed',
-                        'description' => 'Paket historis (hasil import arsip alumni).',
+                        'description' => $isSiskopatuh
+                            ? 'Paket historis (hasil import Template SISKOPATUH .xlsm).'
+                            : 'Paket historis (hasil import arsip alumni).',
                     ]);
                     $stats['packages_created']++;
                 }
@@ -629,8 +751,6 @@ class PilgrimController extends Controller
                     continue;
                 }
 
-                $roomRaw = strtolower(trim((string) ($row['tipe_kamar'] ?? 'quad')));
-                $roomType = in_array($roomRaw, ['quad', 'triple', 'double'], true) ? $roomRaw : 'quad';
                 $regSeq++;
 
                 Registration::create([
@@ -648,7 +768,9 @@ class PilgrimController extends Controller
                     'payment_status' => 'paid',
                     'equipment_status' => 'completed',
                     'status' => 'departed',
-                    'notes' => 'Arsip historis (import .xlsx — tanpa jurnal & tanpa potong stok).',
+                    'notes' => $isSiskopatuh
+                        ? 'Arsip historis (import Template SISKOPATUH .xlsm — tanpa jurnal & tanpa potong stok).'
+                        : 'Arsip historis (import .xlsx — tanpa jurnal & tanpa potong stok).',
                     'registered_by' => Auth::id(),
                 ]);
                 $stats['registrations_created']++;
@@ -657,7 +779,7 @@ class PilgrimController extends Controller
             ActivityLogger::log(
                 action: 'import',
                 module: 'pilgrims',
-                description: "Import data historis (.xlsx): {$stats['pilgrims_created']} jemaah baru, {$stats['packages_created']} paket selesai, {$stats['registrations_created']} riwayat keberangkatan ({$stats['skipped']} baris dilewati)."
+                description: "Import data historis (" . ($isSiskopatuh ? 'SISKOPATUH .xlsm' : 'Template .xlsx') . "): {$stats['pilgrims_created']} jemaah baru, {$stats['packages_created']} paket selesai, {$stats['registrations_created']} riwayat keberangkatan ({$stats['skipped']} baris dilewati)."
             );
         });
 

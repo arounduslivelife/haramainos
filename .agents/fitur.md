@@ -80,7 +80,7 @@ Dokumen ini merinci seluruh fitur yang tersedia pada setiap halaman di aplikasi 
 
 ### 3.3 Data Jemaah & Paspor (`/pilgrims`, `/pilgrims/create`, `/pilgrims/{id}`, `/pilgrims/{id}/edit`)
 - Daftar seluruh profil jemaah dengan pencarian NIK/Nama/KK/HP, status paspor aktif, **total transaksi (registrasi + mutasi tabungan)**, dan badge saldo tabungan.
-- **Import Data Historis Alumni & Paket Lama (`.xlsx`):** Tombol di pojok kanan atas untuk **Download Template Excel `.xlsx`** dan upload arsip jemaah + paspor + paket yang sudah lewat (status paket `completed`, registrasi `departed`/lunas, anti-duplikat berdasarkan NIK, **tanpa jurnal akuntansi & tanpa potong stok gudang**).
+- **Import Data Historis Alumni & Paket Lama (`.xlsm` SISKOPATUH / `.xlsx`):** Tombol di pojok kanan atas untuk mengunggah langsung file **Template SISKOPATUH (`.xlsm`)** (wajib mengetikkan Nama Paket terlebih dahulu, otomatis membaca 22 kolom A–V termasuk paspor & alamat lengkap) maupun **Download/Upload Template HaramainOS (`.xlsx`)** (status paket `completed`, registrasi `departed`/lunas, anti-duplikat berdasarkan NIK, **tanpa jurnal akuntansi & tanpa potong stok gudang**).
 - Form tambah/edit jemaah lengkap + OCR KTP.
 - Profil jemaah dengan **Historical Tracking Paspor** (riwayat banyak paspor, tambah paspor baru, tombol aktifkan paspor + auto-tautkan ke registrasi aktif), riwayat seluruh paket, serta riwayat mutasi tabungan.
 
