@@ -101,49 +101,23 @@ class Registration extends Model
     }
 
     /**
-     * Mengembalikan 8 jawaban Pernyataan Kesehatan (gabungan data tersimpan + nilai bawaan cerdas dari data jemaah).
+     * Mengembalikan 8 jawaban Pernyataan Kesehatan murni dari input user (kosong jika belum diisi).
      *
-     * @return array<string, array{answer: string, note: string}>
+     * @return array<string, array{answer: ?string, note: string}>
      */
     public function resolvedHealthDeclaration(): array
     {
         $saved = is_array($this->health_declaration) ? $this->health_declaration : [];
-        $p = $this->pilgrim;
-
-        $medicalHistory = trim((string) ($p?->medical_history ?? ''));
-        $hasMeningitis = ($p?->effectiveVaccineStatus($this->package?->departure_date) === 'aktif')
-            || $this->equipments->contains(fn ($e) => $e->equipmentItem?->code === 'DOC-VAKSIN' && $e->is_submitted);
-        $hasPolio = $this->equipments->contains(fn ($e) => $e->equipmentItem?->code === 'DOC-POLIO' && $e->is_submitted);
-
-        $vaccineNote = '';
-        if ($hasMeningitis && $hasPolio) {
-            $vaccineNote = 'Sudah Vaksin Meningitis & Polio';
-        } elseif ($hasMeningitis) {
-            $vaccineNote = 'Sudah Vaksin Meningitis';
-        } elseif ($hasPolio) {
-            $vaccineNote = 'Sudah Vaksin Polio';
-        }
-
-        $defaults = [
-            'q1' => ['answer' => 'ya', 'note' => ''],
-            'q2' => ['answer' => $medicalHistory !== '' ? 'ya' : 'tidak', 'note' => $medicalHistory],
-            'q3' => ['answer' => 'tidak', 'note' => ''],
-            'q4' => ['answer' => 'tidak', 'note' => ''],
-            'q5' => ['answer' => 'tidak', 'note' => ''],
-            'q6' => ['answer' => 'tidak', 'note' => ''],
-            'q7' => ['answer' => ($hasMeningitis || $hasPolio) ? 'ya' : 'tidak', 'note' => $vaccineNote],
-            'q8' => ['answer' => $this->needs_wheelchair ? 'ya' : 'tidak', 'note' => $this->needs_wheelchair ? 'Memerlukan kursi roda (wheelchair)' : ''],
-        ];
 
         $result = [];
         foreach (array_keys(self::healthQuestions()) as $key) {
             $row = $saved[$key] ?? null;
             $ans = is_array($row) && in_array($row['answer'] ?? null, ['ya', 'tidak'], true)
                 ? $row['answer']
-                : $defaults[$key]['answer'];
+                : null;
             $note = is_array($row) && array_key_exists('note', $row)
                 ? trim((string) $row['note'])
-                : $defaults[$key]['note'];
+                : '';
 
             $result[$key] = ['answer' => $ans, 'note' => $note];
         }

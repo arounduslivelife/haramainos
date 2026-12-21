@@ -794,7 +794,7 @@ class RegistrationController extends Controller
 
         foreach (array_keys($questions) as $key) {
             $row = $input[$key] ?? [];
-            $ans = in_array($row['answer'] ?? '', ['ya', 'tidak'], true) ? $row['answer'] : 'tidak';
+            $ans = in_array($row['answer'] ?? '', ['ya', 'tidak'], true) ? $row['answer'] : null;
             $note = trim((string) ($row['note'] ?? ''));
             $payload[$key] = [
                 'answer' => $ans,

@@ -456,7 +456,11 @@
                             </td>
                             <td class="col-note">
                                 <div class="note-hint">Jelaskan jika jawabannya "{{ $qMeta['explain_on'] }}" :</div>
-                                <div class="note-val">{{ $ans['note'] !== '' ? $ans['note'] : '-' }}</div>
+                                @if ($ans['note'] !== '')
+                                    <div class="note-val">{{ $ans['note'] }}</div>
+                                @else
+                                    <div style="height: 12px;"></div>
+                                @endif
                             </td>
                         </tr>
                     @endforeach

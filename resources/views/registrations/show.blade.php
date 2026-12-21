@@ -637,7 +637,7 @@
             <div class="px-5 py-4 border-b border-slate-200 flex items-start justify-between gap-3 bg-slate-50/70">
                 <div>
                     <h3 class="text-base font-bold text-slate-900">Surat Pernyataan Kesehatan Jemaah</h3>
-                    <p class="text-xs text-slate-500 mt-0.5">{{ $registration->pilgrim->full_name }} • {{ $registration->package->name }} — Terisi otomatis saat cetak agar jemaah tinggal tanda tangan.</p>
+                    <p class="text-xs text-slate-500 mt-0.5">{{ $registration->pilgrim->full_name }} • {{ $registration->package->name }} — Centang YA/TIDAK dan isi keterangan sesuai pernyataan jemaah.</p>
                 </div>
                 <button type="button" @click="healthModal = false" title="Tutup"
                         class="w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-500 hover:bg-slate-100 inline-flex items-center justify-center shrink-0">
