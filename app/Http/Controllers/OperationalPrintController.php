@@ -691,8 +691,8 @@ class OperationalPrintController extends Controller
     }
 
     /**
-     * Cetak PDF Surat Pernyataan Penambahan Nama (3 Suku Kata / Bin-Binti Ayah & Kakek)
-     * Mode massal otomatis menyaring jemaah dengan nama < 3 suku kata.
+     * Cetak Surat Pernyataan Penambahan Nama (Min. 2 Suku Kata / Bin-Binti Ayah)
+     * Mode massal otomatis menyaring jemaah dengan nama < 2 suku kata (1 kata).
      */
     public function suratPenambahanNamaPdf(Request $request, Package $package): Response
     {
@@ -703,7 +703,7 @@ class OperationalPrintController extends Controller
             $filtered = $registrations->filter(function (Registration $reg) {
                 $words = array_filter(preg_split('/\s+/', trim((string) $reg->pilgrim?->full_name)));
 
-                return count($words) < 3;
+                return count($words) < 2;
             })->values();
 
             if ($filtered->isNotEmpty()) {

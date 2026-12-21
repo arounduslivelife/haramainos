@@ -33,16 +33,13 @@
             $father = trim((string) ($p->father_name ?? ''));
             $grandfather = trim((string) ($p->grandfather_name ?? ''));
 
-            // Susun nama 3 suku kata (versi Bin/Binti & versi Imigrasi tanpa kata hubung)
-            if ($wordCount === 1) {
+            // Susun nama minimal 2 suku kata (versi Bin/Binti & versi Imigrasi tanpa kata hubung)
+            if ($wordCount < 2) {
                 $nasabDisplay = trim($p->full_name . ($father ? " {$binWord} {$father}" : '') . ($grandfather ? " BIN {$grandfather}" : ''));
-                $passport3Words = $pp?->passport_name ?: trim(implode(' ', array_filter([$p->full_name, $father, $grandfather])));
-            } elseif ($wordCount === 2) {
-                $nasabDisplay = trim($p->full_name . ($father ? " {$binWord} {$father}" : ''));
-                $passport3Words = $pp?->passport_name ?: trim(implode(' ', array_filter([$p->full_name, $father])));
+                $passportTargetName = $pp?->passport_name ?: trim(implode(' ', array_filter([$p->full_name, $father ?: $grandfather])));
             } else {
                 $nasabDisplay = trim($p->full_name . ($father ? " {$binWord} {$father}" : ''));
-                $passport3Words = $pp?->passport_name ?: $p->full_name;
+                $passportTargetName = $pp?->passport_name ?: $p->full_name;
             }
         @endphp
         <div class="page">
@@ -63,13 +60,11 @@
             </table>
 
             <p style="text-align:justify;">
-                Dengan ini menyatakan dengan sesungguhnya bahwa saya adalah <strong>anak kandung</strong> dari Bapak <strong>{{ strtoupper($father ?: '____________________') }}</strong>
-                @if ($p->mother_name) dan Ibu <strong>{{ strtoupper($p->mother_name) }}</strong>@endif,
-                serta <strong>cucu kandung</strong> dari Bapak <strong>{{ strtoupper($grandfather ?: '____________________') }}</strong>.
+                Dengan ini menyatakan dengan sesungguhnya bahwa saya adalah <strong>anak kandung</strong> dari Bapak <strong>{{ strtoupper($father ?: '____________________') }}</strong>@if ($p->mother_name) dan Ibu <strong>{{ strtoupper($p->mother_name) }}</strong>@endif@if ($grandfather), serta <strong>cucu kandung</strong> dari Bapak <strong>{{ strtoupper($grandfather) }}</strong>@endif.
             </p>
 
             <p style="text-align:justify;">
-                Sehubungan dengan rencana keberangkatan saya ke Negara Arab Saudi untuk menunaikan Ibadah Umroh bersama <strong>{{ $travel['name'] }}</strong> (rencana keberangkatan {{ $package->departure_date->translatedFormat('d F Y') }}), dan merujuk ketentuan perjalanan Umroh yang mensyaratkan nama pada paspor minimal <strong>3 (tiga) suku kata</strong>, maka dengan ini saya memohon penambahan nama pada paspor Republik Indonesia saya sebagai berikut:
+                Sehubungan dengan rencana keberangkatan saya ke Negara Arab Saudi untuk menunaikan Ibadah Umroh bersama <strong>{{ $travel['name'] }}</strong> (rencana keberangkatan {{ $package->departure_date->translatedFormat('d F Y') }}), dan merujuk ketentuan perjalanan Umroh yang mensyaratkan nama pada paspor minimal <strong>2 (dua) suku kata</strong>, maka dengan ini saya memohon penambahan nama pada paspor Republik Indonesia saya sebagai berikut:
             </p>
 
             <div class="highlight-box">
@@ -80,9 +75,9 @@
                         <td><strong>{{ strtoupper($p->full_name) }}</strong></td>
                     </tr>
                     <tr>
-                        <td style="padding:2px 0;">Nama Ayah / Kakek</td>
+                        <td style="padding:2px 0;">Nama Ayah{{ $grandfather ? ' / Kakek' : '' }}</td>
                         <td>:</td>
-                        <td>{{ strtoupper($father ?: '-') }} / {{ strtoupper($grandfather ?: '-') }}</td>
+                        <td>{{ strtoupper($father ?: '-') }}{{ $grandfather ? ' / ' . strtoupper($grandfather) : '' }}</td>
                     </tr>
                     <tr>
                         <td style="padding:2px 0;">Keterangan Nasab ({{ $binWord }})</td>
@@ -90,9 +85,9 @@
                         <td><strong>{{ strtoupper($nasabDisplay) }}</strong></td>
                     </tr>
                     <tr>
-                        <td style="padding:2px 0;">Dimohon Menjadi (3 Kata)</td>
+                        <td style="padding:2px 0;">Dimohon Menjadi (Min. 2 Kata)</td>
                         <td>:</td>
-                        <td><strong style="font-size:11.5px;">{{ strtoupper($passport3Words) }}</strong></td>
+                        <td><strong style="font-size:11.5px;">{{ strtoupper($passportTargetName) }}</strong></td>
                     </tr>
                 </table>
             </div>

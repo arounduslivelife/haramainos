@@ -527,7 +527,7 @@
                                         $pStatus = $reg->passportValidityStatus();
                                         $passportDoc = $reg->equipments->first(fn ($e) => $e->equipmentItem?->code === 'DOC-PASPOR');
                                         $wordCount = count(array_filter(preg_split('/\s+/', trim((string) $p->full_name))));
-                                        $needsNameAdd = $wordCount < 3;
+                                        $needsNameAdd = $wordCount < 2;
                                         $isMinor = ! is_null($p->age) && $p->age <= 17;
                                     @endphp
                                     <tr>
@@ -539,8 +539,8 @@
                                             <div class="flex items-center gap-1.5 flex-wrap">
                                                 <span class="font-bold text-slate-900">{{ $p->full_name }}</span>
                                                 @if ($needsNameAdd)
-                                                    <span title="Nama kurang dari 3 suku kata — perlu Surat Penambahan Nama (Bin/Binti)"
-                                                          class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-bold">&lt; 3 Kata</span>
+                                                    <span title="Nama kurang dari 2 suku kata — perlu Surat Penambahan Nama (Bin/Binti)"
+                                                          class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-bold">&lt; 2 Kata</span>
                                                 @endif
                                                 @if ($isMinor)
                                                     <span title="Usia <= 17 tahun — perlu Surat Pernyataan Orang Tua"
@@ -704,7 +704,7 @@
                                         <span>Penambahan Nama</span>
                                         <span x-show="targetNeedsNameAdd" x-cloak class="px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[9px]">Perlu</span>
                                     </div>
-                                    <div class="text-[10px] text-slate-500">Khusus &lt; 3 Kata (Bin/Binti)</div>
+                                    <div class="text-[10px] text-slate-500">Khusus &lt; 2 Kata (Bin/Binti)</div>
                                 </div>
                             </a>
                             <a :href="'{{ route('print.ops.surat-orang-tua.pdf', $selectedPackage) }}' + buildQuery()" target="_blank"

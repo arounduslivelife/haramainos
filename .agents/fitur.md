@@ -54,7 +54,7 @@ Dokumen ini merinci seluruh fitur yang tersedia pada setiap halaman di aplikasi 
   - Pilihan mode: **Pilih Paket Sekarang** atau **Belum Pilih Paket (Tabungan)**.
   - **Live Search NIK & Nama** (tidak perlu mengetik 16 digit NIK penuh) + lookup otomatis data jemaah & paspor aktif.
   - **Scan OCR KTP** dengan 2 tombol (**Kamera** & **Galeri**), kompresi gambar otomatis, mendukung **Tesseract.js (offline)** maupun **Gemini AI Vision** (opsional via Pengaturan, batas 100 scan/hari).
-  - Data pribadi lengkap (KK, HP, gender, TTL, alamat, pekerjaan, nama ayah/ibu/kakek untuk syarat 3 suku kata, riwayat haji/umroh, kesehatan, mahrom, kursi roda).
+  - Data pribadi lengkap (KK, HP, gender, TTL, alamat, pekerjaan, nama ayah/ibu/kakek untuk syarat penambahan nama paspor min. 2 suku kata, riwayat haji/umroh, kesehatan, mahrom, kursi roda).
   - **Kustomisasi Perlengkapan Otomatis** terfilter berdasarkan **Paket & Jenis Kelamin** (`Stok Perusahaan / Kena HPP` vs `Milik Sendiri / Tanpa HPP`).
   - **Komponen Upgradable** (Upgrade Kamar Triple/Double, dll) + Diskon Owner.
   - **Dokumen Persyaratan (Include Paket):** pilihan `Sudah Punya` vs `Diurus Perusahaan`, tombol **Kamera & Galeri/PDF** dengan auto-kompresi & preview thumbnail, peringatan *soft-required* jika dicentang tanpa foto, pengecekan otomatis **Beda Ejaan Nama** (KTP vs Dokumen), dan instruksi dinamis bagi admin.
@@ -76,7 +76,7 @@ Dokumen ini merinci seluruh fitur yang tersedia pada setiap halaman di aplikasi 
 - **Dropdown Tunggal `Cetak & Export` + Modal Cetak Surat:**
   - Export **SISKOPATUH `.xlsm`** (injeksi langsung ke template resmi) & `.csv`.
   - Export **Manifest Maskapai CSV**, **ID Card & Koper CSV**, **Kekurangan Umroh CSV**.
-  - Cetak Chrome: **Rooming List**, **Block Seat**, **Stiker Koper**, **Easy Passport**, **Rekomendasi & SPJJ Paspor (3 halaman dengan kop geometris & penomoran otomatis)**, **Surat Kuasa Paspor**, **Surat Pernyataan Paspor**, **Surat Penambahan Nama (Bin/Binti `< 3` suku kata)**, dan **Surat Pernyataan Orang Tua (anak `≤ 17` tahun)**.
+  - Cetak Chrome: **Rooming List**, **Block Seat**, **Stiker Koper**, **Easy Passport**, **Rekomendasi & SPJJ Paspor (3 halaman dengan kop geometris & penomoran otomatis)**, **Surat Kuasa Paspor**, **Surat Pernyataan Paspor**, **Surat Penambahan Nama (Bin/Binti `< 2` suku kata)**, dan **Surat Pernyataan Orang Tua (anak `≤ 17` tahun)**.
 
 ### 3.3 Data Jemaah & Paspor (`/pilgrims`, `/pilgrims/create`, `/pilgrims/{id}`, `/pilgrims/{id}/edit`)
 - Daftar seluruh profil jemaah dengan pencarian NIK/Nama/KK/HP, status paspor aktif, **total transaksi (registrasi + mutasi tabungan)**, dan badge saldo tabungan.
