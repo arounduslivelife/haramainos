@@ -208,6 +208,7 @@ class ImportCenterController extends Controller
         $updated = 0;
         $unmatched = [];
 
+        try {
         DB::transaction(function () use ($rawRows, $opsType, $xlsx, $candidates, $byPassport, &$updated, &$unmatched) {
             if ($opsType === 'manifest_tiket') {
                 // Header: NO | MR/MRS | NAME | [PLACE OF BIRTH] | DOB | NATIONALITY | NO PASSPORT | DOI | DOE | KETERANGAN
@@ -255,7 +256,10 @@ class ImportCenterController extends Controller
 
                     $ket = trim((string) ($colKet !== null ? ($r[$colKet] ?? '') : ''));
                     if ($ket !== '' && strtoupper($ket) !== 'SINGLE') {
-                        $reg->update(['mahrom_relation' => mb_substr($ket, 0, 100)]);
+                        $reg->update([
+                            'mahrom_name' => $reg->mahrom_name ?: mb_substr($ket, 0, 150),
+                            'mahrom_relation' => mb_substr($ket, 0, 50),
+                        ]);
                     }
                     $updated++;
                 }
@@ -282,8 +286,11 @@ class ImportCenterController extends Controller
                     $payload = [];
                     $seat = trim((string) ($colSeat !== null ? ($r[$colSeat] ?? '') : ''));
                     $hub = trim((string) ($colHub !== null ? ($r[$colHub] ?? '') : ''));
-                    if ($seat !== '') $payload['seat_number'] = strtoupper(mb_substr($seat, 0, 30));
-                    if ($hub !== '') $payload['mahrom_relation'] = mb_substr($hub, 0, 100);
+                    if ($seat !== '') $payload['seat_number'] = strtoupper(mb_substr($seat, 0, 20));
+                    if ($hub !== '') {
+                        $payload['seat_relation'] = mb_substr($hub, 0, 60);
+                        $payload['mahrom_relation'] = mb_substr($hub, 0, 50);
+                    }
                     if (! empty($payload)) {
                         $reg->update($payload);
                         $updated++;
@@ -356,6 +363,10 @@ class ImportCenterController extends Controller
                 }
             }
         });
+        } catch (\Throwable $e) {
+            return redirect()->route('import.index', ['tab' => 'operational'])
+                ->with('error', 'Terjadi kesalahan saat menyimpan data operasional: ' . $e->getMessage());
+        }
 
         ActivityLogger::log(
             action: 'import',
@@ -566,3 +577,4 @@ class ImportCenterController extends Controller
         return null;
     }
 }
+
