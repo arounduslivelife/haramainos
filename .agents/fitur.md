@@ -61,7 +61,7 @@ Dokumen ini merinci seluruh fitur yang tersedia pada setiap halaman di aplikasi 
   - **Pemakaian Saldo Tabungan Otomatis** saat jemaah penabung memilih paket (memotong tagihan & mencatat mutasi tabungan + jurnal).
   - Proteksi **anti-double-submit** di browser & pengecekan duplikat server-side.
 - **Detail Registrasi (`/registrations/{id}`):**
-  - Ringkasan tagihan, status bayar, status perlengkapan, dan tombol **Cetak Formulir Pendaftaran (Chrome Print)**.
+  - Ringkasan tagihan, status bayar, status perlengkapan, tombol **Isi / Edit Surat Pernyataan Kesehatan** (8 pertanyaan skrining medis otomatis terisi dari data jemaah & bisa diedit langsung), dan tombol **Cetak Formulir Pendaftaran & Pernyataan Kesehatan (2 Halaman A4 Chrome Print dengan Kop Surat & Footer Pengaturan — siap tanda tangan jemaah)**.
   - **Checklist Kelengkapan Dokumen** dengan tombol **Kamera & Galeri/PDF**, preview arsip tersimpan, cek beda ejaan nama, dan sinkronisasi 2 arah `DOC-VAKSIN` ↔ status vaksin jemaah.
   - Input / tautkan paspor baru (dengan OCR Paspor Kamera/Galeri).
   - Fitur **Ganti Paket** (dengan penyesuaian selisih harga & log riwayat).

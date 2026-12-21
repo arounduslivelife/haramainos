@@ -785,5 +785,38 @@ class RegistrationController extends Controller
         return redirect()->route('registrations.show', $registration)
             ->with('success', 'Paspor berhasil ditautkan ke transaksi ini dan otomatis siap di Manifest.');
     }
+
+    public function saveHealthDeclaration(Request $request, Registration $registration): RedirectResponse
+    {
+        $questions = Registration::healthQuestions();
+        $input = $request->input('health', []);
+        $payload = [];
+
+        foreach (array_keys($questions) as $key) {
+            $row = $input[$key] ?? [];
+            $ans = in_array($row['answer'] ?? '', ['ya', 'tidak'], true) ? $row['answer'] : 'tidak';
+            $note = trim((string) ($row['note'] ?? ''));
+            $payload[$key] = [
+                'answer' => $ans,
+                'note' => mb_substr($note, 0, 255),
+            ];
+        }
+
+        $registration->update(['health_declaration' => $payload]);
+
+        ActivityLogger::log(
+            action: 'update',
+            module: 'registrations',
+            description: "Memperbarui Surat Pernyataan Kesehatan jemaah {$registration->pilgrim?->full_name} ({$registration->registration_no}).",
+            subject: $registration
+        );
+
+        if ($request->boolean('and_print')) {
+            return redirect()->route('print.registration', $registration);
+        }
+
+        return redirect()->route('registrations.show', $registration)
+            ->with('success', 'Data Surat Pernyataan Kesehatan berhasil disimpan dan siap dicetak.');
+    }
 }
 

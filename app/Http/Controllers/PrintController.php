@@ -17,33 +17,41 @@ class PrintController extends Controller
     protected function travelProfile(): array
     {
         $logoUrl = ChromePrint::storageAssetUrl(Setting::getValue('travel_logo_path', ''));
+        $headerUrl = ChromePrint::storageAssetUrl(Setting::getValue('letterhead_header_path', ''));
+        $footerUrl = ChromePrint::storageAssetUrl(Setting::getValue('letterhead_footer_path', ''));
 
         return [
             'name' => Setting::getValue('travel_name', 'HaramainOS Travel'),
             'address' => Setting::getValue('travel_address', 'Indonesia'),
+            'city' => Setting::getValue('travel_city', ''),
             'phone' => Setting::getValue('travel_phone', '-'),
             'email' => Setting::getValue('travel_email', '-'),
             'ppiu' => Setting::getValue('travel_ppiu', ''),
             'website' => Setting::getValue('travel_website', ''),
+            'brand_color' => Setting::getValue('brand_color', '#065f46'),
             'logo_abs_path' => $logoUrl,
+            'header_abs_path' => $headerUrl,
+            'footer_abs_path' => $footerUrl,
         ];
     }
 
     public function registration(Registration $registration): Response
     {
-        $registration->load(['pilgrim', 'package', 'passport', 'registrar']);
+        $registration->load(['pilgrim.activePassport', 'package', 'passport', 'registrar', 'equipments.equipmentItem']);
         $travel = $this->travelProfile();
+        $healthQuestions = Registration::healthQuestions();
+        $healthAnswers = $registration->resolvedHealthDeclaration();
 
         ActivityLogger::log(
             action: 'print',
             module: 'registrations',
-            description: "Mencetak Formulir Pendaftaran {$registration->registration_no} ({$registration->pilgrim->full_name}).",
+            description: "Mencetak Formulir Pendaftaran & Surat Pernyataan Kesehatan {$registration->registration_no} ({$registration->pilgrim->full_name}).",
             subject: $registration
         );
 
         return ChromePrint::render(
             'print.registration',
-            compact('registration', 'travel'),
+            compact('registration', 'travel', 'healthQuestions', 'healthAnswers'),
             "Formulir-{$registration->registration_no}",
             'A4',
             'portrait'

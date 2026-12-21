@@ -38,6 +38,7 @@ class Registration extends Model
         'status',
         'registered_by',
         'notes',
+        'health_declaration',
     ];
 
     protected function casts(): array
@@ -52,7 +53,102 @@ class Registration extends Model
             'total_price' => 'decimal:2',
             'total_paid' => 'decimal:2',
             'remaining_balance' => 'decimal:2',
+            'health_declaration' => 'array',
         ];
+    }
+
+    /**
+     * Daftar 8 pertanyaan standar Surat Pernyataan Kesehatan Jamaah.
+     *
+     * @return array<string, array{label: string, explain_on: string}>
+     */
+    public static function healthQuestions(): array
+    {
+        return [
+            'q1' => [
+                'label' => 'Apakah saat ini Bapak / Ibu dalam keadaan sehat Jasmani dan Rohani ?',
+                'explain_on' => 'Tidak',
+            ],
+            'q2' => [
+                'label' => 'Apakah Bapak / Ibu pernah atau sedang memiliki penyakit kronis seperti Diabetes, Darah Tinggi, Penyakit Jantung, Stroke, Cancer, dll ?',
+                'explain_on' => 'Ya',
+            ],
+            'q3' => [
+                'label' => 'Apakah Bapak / Ibu memiliki alergi terhadap obat-obatan, makanan, atau lainnya ?',
+                'explain_on' => 'Ya',
+            ],
+            'q4' => [
+                'label' => 'Apakah Bapak / Ibu memiliki obat khusus untuk penyakit ?',
+                'explain_on' => 'Ya',
+            ],
+            'q5' => [
+                'label' => 'Apakah Bapak / Ibu pernah atau sedang menderita kelainan pada sistem syaraf, kerangka, dan otot seperti Nyeri Sendi, Rematik, Vertigo, Epilepsi, dll ?',
+                'explain_on' => 'Ya',
+            ],
+            'q6' => [
+                'label' => 'Apakah Bapak / Ibu pernah atau sedang menderita kelainan pada panca indra seperti Rabun, Tuna Rungu, dll ?',
+                'explain_on' => 'Ya',
+            ],
+            'q7' => [
+                'label' => 'Apakah Bapak / Ibu sudah Vaksin Meningitis dan Polio ?',
+                'explain_on' => 'Ya',
+            ],
+            'q8' => [
+                'label' => 'Apakah Bapak / Ibu membutuhkan penanganan khusus seperti sering pingsan, memerlukan wheelchair (kursi roda), dll ?',
+                'explain_on' => 'Ya',
+            ],
+        ];
+    }
+
+    /**
+     * Mengembalikan 8 jawaban Pernyataan Kesehatan (gabungan data tersimpan + nilai bawaan cerdas dari data jemaah).
+     *
+     * @return array<string, array{answer: string, note: string}>
+     */
+    public function resolvedHealthDeclaration(): array
+    {
+        $saved = is_array($this->health_declaration) ? $this->health_declaration : [];
+        $p = $this->pilgrim;
+
+        $medicalHistory = trim((string) ($p?->medical_history ?? ''));
+        $hasMeningitis = ($p?->effectiveVaccineStatus($this->package?->departure_date) === 'aktif')
+            || $this->equipments->contains(fn ($e) => $e->equipmentItem?->code === 'DOC-VAKSIN' && $e->is_submitted);
+        $hasPolio = $this->equipments->contains(fn ($e) => $e->equipmentItem?->code === 'DOC-POLIO' && $e->is_submitted);
+
+        $vaccineNote = '';
+        if ($hasMeningitis && $hasPolio) {
+            $vaccineNote = 'Sudah Vaksin Meningitis & Polio';
+        } elseif ($hasMeningitis) {
+            $vaccineNote = 'Sudah Vaksin Meningitis';
+        } elseif ($hasPolio) {
+            $vaccineNote = 'Sudah Vaksin Polio';
+        }
+
+        $defaults = [
+            'q1' => ['answer' => 'ya', 'note' => ''],
+            'q2' => ['answer' => $medicalHistory !== '' ? 'ya' : 'tidak', 'note' => $medicalHistory],
+            'q3' => ['answer' => 'tidak', 'note' => ''],
+            'q4' => ['answer' => 'tidak', 'note' => ''],
+            'q5' => ['answer' => 'tidak', 'note' => ''],
+            'q6' => ['answer' => 'tidak', 'note' => ''],
+            'q7' => ['answer' => ($hasMeningitis || $hasPolio) ? 'ya' : 'tidak', 'note' => $vaccineNote],
+            'q8' => ['answer' => $this->needs_wheelchair ? 'ya' : 'tidak', 'note' => $this->needs_wheelchair ? 'Memerlukan kursi roda (wheelchair)' : ''],
+        ];
+
+        $result = [];
+        foreach (array_keys(self::healthQuestions()) as $key) {
+            $row = $saved[$key] ?? null;
+            $ans = is_array($row) && in_array($row['answer'] ?? null, ['ya', 'tidak'], true)
+                ? $row['answer']
+                : $defaults[$key]['answer'];
+            $note = is_array($row) && array_key_exists('note', $row)
+                ? trim((string) $row['note'])
+                : $defaults[$key]['note'];
+
+            $result[$key] = ['answer' => $ans, 'note' => $note];
+        }
+
+        return $result;
     }
 
     public function package(): BelongsTo

@@ -23,7 +23,11 @@
                 <x-icon name="refresh" class="w-4 h-4" />
             </button>
         @endif
-        <a href="{{ route('print.registration', $registration) }}" target="_blank" title="Cetak Formulir Pendaftaran PDF"
+        <button type="button" x-data @click="$dispatch('open-health-modal')" title="Isi / Edit Surat Pernyataan Kesehatan"
+                class="w-10 h-10 shrink-0 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 inline-flex items-center justify-center hover:bg-rose-100 cursor-pointer">
+            <x-icon name="clipboard-list" class="w-4 h-4" />
+        </button>
+        <a href="{{ route('print.registration', $registration) }}" target="_blank" title="Cetak Formulir Pendaftaran & Pernyataan Kesehatan"
            class="w-10 h-10 shrink-0 rounded-xl bg-slate-800 text-white inline-flex items-center justify-center hover:bg-slate-900">
             <x-icon name="printer" class="w-4 h-4" />
         </a>
@@ -45,11 +49,14 @@
     $docsTotal = $docEquipments->count();
     $passportStatus = $registration->passportValidityStatus();
     $nameWarnings = $registration->nameDiscrepancies();
+    $healthQuestions = \App\Models\Registration::healthQuestions();
+    $healthAnswers = $registration->resolvedHealthDeclaration();
 @endphp
 
-<div class="space-y-6" x-data="{ switchModal: false, passportModal: false, passportMode: '{{ $registration->pilgrim->passports->isNotEmpty() ? 'existing' : 'new' }}' }"
+<div class="space-y-6" x-data="{ switchModal: false, passportModal: false, healthModal: false, passportMode: '{{ $registration->pilgrim->passports->isNotEmpty() ? 'existing' : 'new' }}' }"
      @open-switch-pkg.window="switchModal = true"
-     @open-passport-modal.window="passportModal = true">
+     @open-passport-modal.window="passportModal = true"
+     @open-health-modal.window="healthModal = true">
 
     {{-- Peringatan Otomatis: Masa Berlaku Paspor < 6 Bulan & Beda Ejaan Nama --}}
     @if (in_array($passportStatus, ['expired', 'expiring_soon'], true) || ! empty($nameWarnings))
@@ -618,6 +625,69 @@
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" @click="switchModal = false" class="px-4 py-2 rounded-xl border border-slate-300 text-sm">Batal</button>
                     <button type="submit" class="px-5 py-2 rounded-xl bg-amber-600 text-white text-sm font-semibold hover:bg-amber-700">Proses Ganti Paket</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {{-- Modal Isi / Edit Surat Pernyataan Kesehatan --}}
+    <div x-show="healthModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs"
+         @keydown.escape.window="healthModal = false">
+        <div @click.outside="healthModal = false" class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex items-start justify-between gap-3 bg-slate-50/70">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900">Surat Pernyataan Kesehatan Jemaah</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">{{ $registration->pilgrim->full_name }} • {{ $registration->package->name }} — Terisi otomatis saat cetak agar jemaah tinggal tanda tangan.</p>
+                </div>
+                <button type="button" @click="healthModal = false" title="Tutup"
+                        class="w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-500 hover:bg-slate-100 inline-flex items-center justify-center shrink-0">
+                    <x-icon name="x" class="w-4 h-4" />
+                </button>
+            </div>
+
+            <form method="POST" action="{{ route('registrations.health-declaration.save', $registration) }}" class="flex-1 flex flex-col overflow-hidden">
+                @csrf
+                <div class="flex-1 overflow-y-auto p-5 space-y-3">
+                    @foreach ($healthQuestions as $qKey => $qMeta)
+                        @php $ans = $healthAnswers[$qKey]; @endphp
+                        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2">
+                            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                                <div class="text-xs font-semibold text-slate-800 leading-relaxed">{{ $loop->iteration }}. {{ $qMeta['label'] }}</div>
+                                <div class="flex items-center gap-3 shrink-0">
+                                    <label class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 cursor-pointer">
+                                        <input type="radio" name="health[{{ $qKey }}][answer]" value="ya" @checked($ans['answer'] === 'ya')
+                                               class="w-4 h-4 text-emerald-600 border-slate-300">
+                                        <span>YA</span>
+                                    </label>
+                                    <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 cursor-pointer">
+                                        <input type="radio" name="health[{{ $qKey }}][answer]" value="tidak" @checked($ans['answer'] === 'tidak')
+                                               class="w-4 h-4 text-slate-600 border-slate-300">
+                                        <span>TIDAK</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <input type="text" name="health[{{ $qKey }}][note]" value="{{ $ans['note'] }}"
+                                   placeholder='Jelaskan jika jawabannya "{{ $qMeta['explain_on'] }}" (opsional)...'
+                                   class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+                        </div>
+                    @endforeach
+                </div>
+
+                <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
+                    <button type="button" @click="healthModal = false" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100">
+                        Batal
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 inline-flex items-center gap-1.5 cursor-pointer">
+                            <x-icon name="check" class="w-4 h-4" />
+                            <span>Simpan</span>
+                        </button>
+                        <button type="submit" name="and_print" value="1" formtarget="_blank"
+                                class="px-4 py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold hover:bg-slate-900 inline-flex items-center gap-1.5 cursor-pointer">
+                            <x-icon name="printer" class="w-4 h-4" />
+                            <span>Simpan &amp; Cetak Formulir</span>
+                        </button>
+                    </div>
                 </div>
             </form>
         </div>
