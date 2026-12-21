@@ -71,7 +71,7 @@ Dokumen ini merinci seluruh fitur yang tersedia pada setiap halaman di aplikasi 
 - Pilih paket aktif untuk mengelola operasional keberangkatan dalam **4 Tab Rapi**:
   1. **Room & Seat:** Pengaturan nomor kamar (`Roomlist`) dan blok seat pesawat per keluarga/jemaah.
   2. **ID Card & Koper:** Input ID Card Kemenhaj & No. Koper (merujuk nomor kamar).
-  3. **Vaksin & Matriks Dokumen Interaktif:** Update massal status vaksin (`belum` / `aktif` / `expired`), dosis, tanggal, dan nomor sertifikat (sinkron 2 arah ke `DOC-VAKSIN`). Setiap ikon dokumen (`✓` hijau / `⏱` biru / `×` kuning) di matriks dapat **diklik langsung**: jika berkas sudah ada tampil **popup pratinjau dokumen**, jika belum ada langsung membuka **popup input/upload foto cepat (Kamera & Galeri/PDF)**.
+  3. **Vaksin & Matriks Dokumen Interaktif:** Update massal status vaksin Meningitis (`belum` / `aktif` / `expired`), dosis, tanggal, dan nomor sertifikat (sinkron 2 arah ke `DOC-VAKSIN`). Kolom checklist vaksin dipisah menjadi **MENINGITIS** (`DOC-VAKSIN`) dan **POLIO** (`DOC-POLIO`) secara independen. Setiap ikon dokumen (`✓` hijau / `⏱` biru / `×` kuning) di matriks dapat **diklik langsung**: jika berkas sudah ada tampil **popup pratinjau dokumen** beserta form pengisian data paspor/vaksin langsung di bawah foto, dan jika belum ada langsung membuka **popup input/upload foto cepat (Kamera & Galeri/PDF)**.
   4. **Easy Passport:** Seleksi batch pengajuan paspor kolektif.
 - **Dropdown Tunggal `Cetak & Export` + Modal Cetak Surat:**
   - Export **SISKOPATUH `.xlsm`** (injeksi langsung ke template resmi) & `.csv`.
@@ -135,14 +135,14 @@ Setiap tab memiliki **filter independen** (pindah tab tidak mereset data/filter 
 ## 5. Master Data & Sistem
 
 - **Paket Umroh & Haji (`/master/packages`):** CRUD paket, upload brosur portrait, atur perlengkapan bawaan per paket & per gender, aksi tandai berangkat (`departed`).
-- **Equipment & Dokumen (`/master/equipment`):** Master 18 perlengkapan default (Pria/Wanita/Semua), 7 dokumen include paket, komponen upgradable, serta kartu stok per item (`/master/equipment/{id}`).
+- **Equipment & Dokumen (`/master/equipment`):** Master 18 perlengkapan default (Pria/Wanita/Semua), 8 dokumen include paket (termasuk **Sertifikat Vaksin Meningitis** `DOC-VAKSIN` dan **Sertifikat Vaksin Polio** `DOC-POLIO` terpisah), komponen upgradable, serta kartu stok per item (`/master/equipment/{id}`).
 - **Master Supplier (`/master/suppliers`):** Data vendor/supplier barang.
 - **Kas & Jenis Pembayaran (`/master/payment-methods`):** Metode bayar & mapping COA Kas/Bank.
 - **Jenis Biaya Paket (`/master/expense-types`):** Kategori biaya paket & mapping COA HPP.
 - **Daftar Akun COA (`/master/coa`):** Struktur Chart of Accounts akuntansi.
 - **Pusat Import Data (`/import`):** Halaman khusus 4 tab untuk migrasi data cepat tanpa merusak jurnal/stok:
-  1. **Import Jemaah & Paket (`.xlsm` SISKOPATUH / `.xlsx` HaramainOS):** ketik Nama Paket + pilih Status (`Aktif` / `Selesai`), otomatis membuat profil jemaah (anti-duplikat NIK), paspor, registrasi, dan 7 baris checklist dokumen.
-  2. **Import Berkas Foto Massal:** pilih Paket + Jenis Dokumen (`KTP`, `KK`, `D3`, `Foto`, `Paspor`, `Vaksin`) lalu pilih banyak foto sekaligus; nama file otomatis dicocokkan ke nama jemaah/paspor, file sistem diabaikan, dan dokumen `Vaksin` otomatis menyinkronkan status vaksin `aktif`.
+  1. **Import Jemaah & Paket (`.xlsm` SISKOPATUH / `.xlsx` HaramainOS):** ketik Nama Paket + pilih Status (`Aktif` / `Selesai`), otomatis membuat profil jemaah (anti-duplikat NIK), paspor, registrasi, dan 8 baris checklist dokumen (termasuk Vaksin Meningitis & Vaksin Polio terpisah).
+  2. **Import Berkas Foto Massal:** pilih Paket + Jenis Dokumen (`KTP`, `KK`, `D3`, `Foto`, `Paspor`, `Vaksin Meningitis`, `Vaksin Polio`) lalu pilih banyak foto sekaligus; nama file otomatis dicocokkan ke nama jemaah/paspor, file sistem diabaikan, `DOC-VAKSIN` menyinkronkan status vaksin Meningitis `aktif`, dan `DOC-POLIO` menambahkan keterangan `Polio` pada dosis vaksin jemaah.
   3. **Import Operasional Paket:** lengkapi otomatis Tanggal Expired Paspor (`DOE`) & hubungan dari `MANIFEST TIKET.xlsx`, Nomor Seat dari `DATA BLOCK SEAT PESAWAT.xlsx`, Nomor/Tipe Kamar (`Quad`/`Triple`/`Double`/`Quint`) dari `ROOMLIST`, serta Riwayat Kesehatan dari `DATA USIA UMROH.xlsx`.
   4. **Import Stok Awal Perlengkapan:** unduh & unggah template `.xlsx` 18 item perlengkapan untuk mengisi stok gudang & HPP rata-rata awal.
 - **Pengaturan & User (`/settings`):** Identitas perusahaan, upload logo/header/footer surat (auto-konversi JPEG), warna brand, penomoran surat otomatis, master Kantor Imigrasi, upload template `.xlsm` SISKOPATUH, pengaturan AI OCR Gemini (toggle + API key + kuota 100/hari), manajemen user, **Pembaruan Sistem HaramainOS** (periksa pembaruan, tarik rilis terbaru, penyesuaian struktur database otomatis via migrasi, dan pembersihan cache tanpa menghapus data), serta reset data transaksi.

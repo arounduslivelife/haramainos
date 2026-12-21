@@ -220,9 +220,9 @@
                                 <th class="px-3 py-3 min-w-[175px]">Jemaah &amp; Usia</th>
                                 <th class="px-3 py-3 text-center">L/P</th>
                                 <th class="px-3 py-3 min-w-[125px]">Paspor (&ge; 6 Bln)</th>
-                                <th class="px-3 py-3 min-w-[225px]">Vaksin (Status / Exp / Dosis)</th>
+                                <th class="px-3 py-3 min-w-[225px]">Vaksin Meningitis (Status / Exp / Dosis)</th>
                                 @foreach ($docItems as $doc)
-                                    <th class="px-2 py-3 text-center whitespace-nowrap" title="{{ $doc->name }}">{{ str_replace('DOC-', '', $doc->code) }}</th>
+                                    <th class="px-2 py-3 text-center whitespace-nowrap" title="{{ $doc->name }}">{{ $doc->code === 'DOC-VAKSIN' ? 'MENINGITIS' : str_replace('DOC-', '', $doc->code) }}</th>
                                 @endforeach
                                 <th class="px-3 py-3">Warning</th>
                             </tr>
@@ -921,9 +921,9 @@
                         </div>
                     </div>
 
-                    {{-- Kolom Khusus VAKSIN (DOC-VAKSIN) --}}
+                    {{-- Kolom Khusus VAKSIN MENINGITIS (DOC-VAKSIN) --}}
                     <div x-show="docData.docCode === 'DOC-VAKSIN'" class="p-3.5 rounded-xl bg-sky-50/60 border border-sky-200 space-y-2.5">
-                        <div class="text-xs font-bold text-sky-900">Data Vaksin Jemaah (Baca Langsung dari Foto di Atas)</div>
+                        <div class="text-xs font-bold text-sky-900">Data Vaksin Meningitis (Baca Langsung dari Foto di Atas)</div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                             <div>
                                 <label class="block text-[11px] font-semibold text-slate-700 mb-1">Status Vaksin</label>

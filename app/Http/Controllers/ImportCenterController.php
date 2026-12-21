@@ -115,7 +115,7 @@ class ImportCenterController extends Controller
                 'file_path' => $storedPath,
                 'is_submitted' => true,
                 'verified_by' => Auth::id(),
-                'verified_at' => now(),
+                'submitted_at' => now(),
             ]);
 
             // Sinkronisasi tambahan berdasarkan jenis dokumen
@@ -130,6 +130,13 @@ class ImportCenterController extends Controller
                     }
                 } elseif ($docItem->code === 'DOC-VAKSIN') {
                     $pilgrim->update(['vaccine_status' => 'aktif']);
+                } elseif ($docItem->code === 'DOC-POLIO') {
+                    $doses = trim((string) ($pilgrim->vaccine_doses ?? ''));
+                    if ($doses === '') {
+                        $pilgrim->update(['vaccine_doses' => 'Polio']);
+                    } elseif (! str_contains(strtolower($doses), 'polio')) {
+                        $pilgrim->update(['vaccine_doses' => $doses . ' + Polio']);
+                    }
                 }
             }
 

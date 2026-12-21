@@ -217,6 +217,7 @@ class InitialDataSeeder extends Seeder
             ['name' => 'Paspor Asli', 'is_required' => true],
             ['name' => 'Buku Nikah / Akta Lahir', 'is_required' => false],
             ['name' => 'Sertifikat Vaksin Meningitis', 'is_required' => true],
+            ['name' => 'Sertifikat Vaksin Polio', 'is_required' => true],
             ['name' => 'Pas Foto 4x6 (Background Putih)', 'is_required' => true],
             ['name' => 'Visa Umroh', 'is_required' => true],
         ];
@@ -262,6 +263,7 @@ class InitialDataSeeder extends Seeder
             ['code' => 'DOC-PASPOR', 'name' => 'Paspor', 'item_type' => 'document', 'target_gender' => 'all', 'selling_price' => 0],
             ['code' => 'DOC-MAHRAM', 'name' => 'Buku Nikah / Akta Lahir', 'item_type' => 'document', 'target_gender' => 'all', 'selling_price' => 0],
             ['code' => 'DOC-VAKSIN', 'name' => 'Sertifikat Vaksin Meningitis', 'item_type' => 'document', 'target_gender' => 'all', 'selling_price' => 0],
+            ['code' => 'DOC-POLIO', 'name' => 'Sertifikat Vaksin Polio', 'item_type' => 'document', 'target_gender' => 'all', 'selling_price' => 0],
             ['code' => 'DOC-FOTO', 'name' => 'Pas Foto 4x6 (Background Putih)', 'item_type' => 'document', 'target_gender' => 'all', 'selling_price' => 0],
             ['code' => 'DOC-VISA', 'name' => 'Visa Umroh', 'item_type' => 'document', 'target_gender' => 'all', 'selling_price' => 0],
 

@@ -349,7 +349,7 @@ class PackageOperationController extends Controller
             'notes' => trim((string) ($validated['notes'] ?? '')) ?: null,
             'file_path' => $filePath,
             'verified_by' => $isSubmitted ? $request->user()?->id : null,
-            'verified_at' => $isSubmitted ? now() : null,
+            'submitted_at' => $isSubmitted ? now() : null,
         ]);
 
         // Sinkronisasi otomatis ke profil jemaah / paspor / vaksin
@@ -396,6 +396,13 @@ class PackageOperationController extends Controller
                         ? (trim((string) ($validated['vaccine_doses'] ?? '')) ?: null)
                         : $pilgrim->vaccine_doses,
                 ]);
+            } elseif ($equipmentItem->code === 'DOC-POLIO' && $isSubmitted) {
+                $doses = trim((string) ($pilgrim->vaccine_doses ?? ''));
+                if ($doses === '') {
+                    $pilgrim->update(['vaccine_doses' => 'Polio']);
+                } elseif (! str_contains(strtolower($doses), 'polio')) {
+                    $pilgrim->update(['vaccine_doses' => $doses . ' + Polio']);
+                }
             }
         }
 
