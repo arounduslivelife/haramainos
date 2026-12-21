@@ -287,5 +287,80 @@ class PackageOperationController extends Controller
         return redirect()->route('operations.index', ['package_id' => $package->id, 'tab' => 'passport'])
             ->with('success', 'Daftar pengajuan Easy Passport (' . count($selectedIds) . ' jemaah) berhasil disimpan.');
     }
+
+    /**
+     * Quick input / update 1 dokumen jemaah langsung dari popup Matriks Operasional.
+     */
+    public function saveDocument(Request $request, Registration $registration, EquipmentItem $equipmentItem): RedirectResponse
+    {
+        $validated = $request->validate([
+            'ownership' => ['nullable', 'in:self,company'],
+            'is_submitted' => ['nullable', 'boolean'],
+            'printed_name' => ['nullable', 'string', 'max:150'],
+            'notes' => ['nullable', 'string', 'max:255'],
+            'file' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:10240'],
+        ]);
+
+        $docEq = RegistrationEquipment::firstOrCreate(
+            [
+                'registration_id' => $registration->id,
+                'equipment_item_id' => $equipmentItem->id,
+            ],
+            [
+                'ownership' => $equipmentItem->code === 'DOC-VISA' ? 'company' : 'self',
+                'qty_required' => 1,
+                'qty_handed_over' => 0,
+                'unit_hpp' => 0,
+                'selling_price' => 0,
+            ]
+        );
+
+        $filePath = $docEq->file_path;
+        $ext = '';
+        if ($request->hasFile('file')) {
+            $ext = strtolower($request->file('file')->getClientOriginalExtension());
+            $filePath = $request->file('file')->store('documents', 'public');
+        }
+
+        $isSubmitted = $request->hasFile('file')
+            ? true
+            : (bool) ($validated['is_submitted'] ?? false);
+
+        $docEq->update([
+            'ownership' => $validated['ownership'] ?? $docEq->ownership,
+            'is_submitted' => $isSubmitted,
+            'printed_name' => trim((string) ($validated['printed_name'] ?? '')) ?: null,
+            'notes' => trim((string) ($validated['notes'] ?? '')) ?: null,
+            'file_path' => $filePath,
+            'verified_by' => $isSubmitted ? $request->user()?->id : null,
+            'verified_at' => $isSubmitted ? now() : null,
+        ]);
+
+        // Sinkronisasi otomatis ke profil jemaah / paspor / vaksin
+        $registration->load(['pilgrim.activePassport', 'passport']);
+        $pilgrim = $registration->pilgrim;
+        if ($pilgrim) {
+            if ($equipmentItem->code === 'DOC-KTP' && $request->hasFile('file') && $ext !== 'pdf') {
+                $pilgrim->update(['ktp_photo_path' => $filePath]);
+            } elseif ($equipmentItem->code === 'DOC-PASPOR' && $request->hasFile('file') && $ext !== 'pdf') {
+                $pp = $registration->passport ?? $pilgrim->activePassport;
+                if ($pp) {
+                    $pp->update(['photo_path' => $filePath]);
+                }
+            } elseif ($equipmentItem->code === 'DOC-VAKSIN') {
+                $pilgrim->update(['vaccine_status' => $isSubmitted ? 'aktif' : 'belum']);
+            }
+        }
+
+        ActivityLogger::log(
+            action: 'update',
+            module: 'operations',
+            description: "Memperbarui dokumen {$equipmentItem->name} untuk {$pilgrim?->full_name} dari Matriks Operasional.",
+            subject: $registration
+        );
+
+        return redirect()->route('operations.index', ['package_id' => $registration->package_id, 'tab' => 'matrix'])
+            ->with('success', "Dokumen {$equipmentItem->name} untuk {$pilgrim?->full_name} berhasil disimpan.");
+    }
 }
 

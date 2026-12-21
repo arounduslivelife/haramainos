@@ -71,7 +71,7 @@ Dokumen ini merinci seluruh fitur yang tersedia pada setiap halaman di aplikasi 
 - Pilih paket aktif untuk mengelola operasional keberangkatan dalam **4 Tab Rapi**:
   1. **Room & Seat:** Pengaturan nomor kamar (`Roomlist`) dan blok seat pesawat per keluarga/jemaah.
   2. **ID Card & Koper:** Input ID Card Kemenhaj & No. Koper (merujuk nomor kamar).
-  3. **Vaksin:** Update massal status vaksin (`belum` / `aktif` / `expired`), dosis, tanggal, dan nomor sertifikat (sinkron 2 arah ke `DOC-VAKSIN`).
+  3. **Vaksin & Matriks Dokumen Interaktif:** Update massal status vaksin (`belum` / `aktif` / `expired`), dosis, tanggal, dan nomor sertifikat (sinkron 2 arah ke `DOC-VAKSIN`). Setiap ikon dokumen (`✓` hijau / `⏱` biru / `×` kuning) di matriks dapat **diklik langsung**: jika berkas sudah ada tampil **popup pratinjau dokumen**, jika belum ada langsung membuka **popup input/upload foto cepat (Kamera & Galeri/PDF)**.
   4. **Easy Passport:** Seleksi batch pengajuan paspor kolektif.
 - **Dropdown Tunggal `Cetak & Export` + Modal Cetak Surat:**
   - Export **SISKOPATUH `.xlsm`** (injeksi langsung ke template resmi) & `.csv`.

@@ -80,6 +80,7 @@ Route::middleware('ensure.installed')->group(function () {
         Route::post('/operations/{package}/idcard-luggage', [PackageOperationController::class, 'saveIdCardLuggage'])->name('operations.idcard-luggage.save');
         Route::post('/operations/{package}/vaccines', [PackageOperationController::class, 'saveVaccines'])->name('operations.vaccines.save');
         Route::post('/operations/{package}/easy-passport', [PackageOperationController::class, 'saveEasyPassport'])->name('operations.easy-passport.save');
+        Route::post('/operations/registrations/{registration}/document/{equipmentItem}', [PackageOperationController::class, 'saveDocument'])->name('operations.document.save');
 
         // Transaksi Pendaftaran, Checklist Dokumen & Ganti Paket
         Route::get('/registrations', [RegistrationController::class, 'index'])->name('registrations.index');

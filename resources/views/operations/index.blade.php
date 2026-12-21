@@ -69,7 +69,59 @@
 @endsection
 
 @section('content')
-<div class="space-y-4">
+<div class="space-y-4"
+     x-data="{
+        docModalOpen: false,
+        docEditMode: false,
+        docData: {
+            action: '',
+            pilgrimName: '',
+            docName: '',
+            docCode: '',
+            isDone: false,
+            ownership: 'self',
+            printedName: '',
+            notes: '',
+            fileUrl: '',
+            isPdf: false,
+            detailUrl: ''
+        },
+        newFilePreview: '',
+        newFileName: '',
+        newFileIsPdf: false,
+        openDocModal(payload) {
+            this.docData = payload;
+            this.docEditMode = !payload.fileUrl;
+            this.clearNewDocFile();
+            this.docModalOpen = true;
+        },
+        async handleDocFile(event) {
+            const raw = event.target.files[0];
+            if (!raw) return;
+            let finalFile = raw;
+            this.newFileIsPdf = raw.type === 'application/pdf' || raw.name.toLowerCase().endsWith('.pdf');
+            if (!this.newFileIsPdf && raw.type.startsWith('image/') && typeof window.compressImage === 'function') {
+                try {
+                    finalFile = await window.compressImage(raw, 1400, 0.82);
+                } catch (e) {}
+            }
+            const dt = new DataTransfer();
+            dt.items.add(finalFile);
+            if (this.$refs.modalDocInput) this.$refs.modalDocInput.files = dt.files;
+            event.target.value = '';
+            if (this.newFilePreview) URL.revokeObjectURL(this.newFilePreview);
+            this.newFilePreview = this.newFileIsPdf ? '' : URL.createObjectURL(finalFile);
+            this.newFileName = finalFile.name;
+            this.docData.isDone = true;
+        },
+        clearNewDocFile() {
+            if (this.newFilePreview) URL.revokeObjectURL(this.newFilePreview);
+            this.newFilePreview = '';
+            this.newFileName = '';
+            this.newFileIsPdf = false;
+            if (this.$refs.modalDocInput) this.$refs.modalDocInput.value = '';
+        }
+     }">
     {{-- Pemilih Paket + Strip Ringkasan Ringkas dalam 1 Kartu --}}
     <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3 shadow-xs">
         <form method="GET" action="{{ route('operations.index') }}" class="flex flex-col sm:flex-row sm:items-center gap-2.5">
@@ -224,20 +276,43 @@
                                             $isDocDone = ($de && $de->is_submitted)
                                                 || ($doc->code === 'DOC-PASPOR' && $pp !== null)
                                                 || ($doc->code === 'DOC-VAKSIN' && $vStatus === 'aktif');
+                                            $docFilePath = $de?->file_path
+                                                ?: ($doc->code === 'DOC-KTP' ? $p->ktp_photo_path : null)
+                                                ?: ($doc->code === 'DOC-PASPOR' ? $pp?->photo_path : null);
+                                            $docFileUrl = $docFilePath ? asset('storage/' . $docFilePath) : '';
+                                            $docModalPayload = [
+                                                'action' => route('operations.document.save', [$reg, $doc]),
+                                                'pilgrimName' => $p->full_name,
+                                                'docName' => $doc->name,
+                                                'docCode' => $doc->code,
+                                                'isDone' => $isDocDone,
+                                                'ownership' => $de?->ownership ?? ($doc->code === 'DOC-VISA' ? 'company' : 'self'),
+                                                'printedName' => $de?->printed_name ?? '',
+                                                'notes' => $de?->notes ?? '',
+                                                'fileUrl' => $docFileUrl,
+                                                'isPdf' => $docFilePath ? str_ends_with(strtolower($docFilePath), '.pdf') : false,
+                                                'detailUrl' => route('registrations.show', $reg),
+                                            ];
                                         @endphp
                                         <td class="px-2 py-2.5 text-center">
                                             @if ($isDocDone)
-                                                <span title="{{ $doc->name }}: Lengkap" class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 inline-flex items-center justify-center shrink-0">
+                                                <button type="button" @click="openDocModal(@js($docModalPayload))"
+                                                        title="{{ $doc->name }}: {{ $docFileUrl ? 'Klik untuk lihat berkas' : 'Lengkap (klik untuk unggah/edit foto)' }}"
+                                                        class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 inline-flex items-center justify-center shrink-0 cursor-pointer hover:ring-2 hover:ring-emerald-400 transition">
                                                     <x-icon name="check" class="w-3.5 h-3.5" />
-                                                </span>
+                                                </button>
                                             @elseif ($de && $de->ownership === 'company')
-                                                <span title="{{ $doc->name }}: Diurus Perusahaan" class="w-6 h-6 rounded-lg bg-sky-100 text-sky-700 inline-flex items-center justify-center shrink-0">
+                                                <button type="button" @click="openDocModal(@js($docModalPayload))"
+                                                        title="{{ $doc->name }}: Diurus Perusahaan (klik untuk input)"
+                                                        class="w-6 h-6 rounded-lg bg-sky-100 text-sky-700 inline-flex items-center justify-center shrink-0 cursor-pointer hover:ring-2 hover:ring-sky-400 transition">
                                                     <x-icon name="clock" class="w-3.5 h-3.5" />
-                                                </span>
+                                                </button>
                                             @else
-                                                <span title="{{ $doc->name }}: Belum diserahkan" class="w-6 h-6 rounded-lg bg-amber-100 text-amber-800 inline-flex items-center justify-center shrink-0">
+                                                <button type="button" @click="openDocModal(@js($docModalPayload))"
+                                                        title="{{ $doc->name }}: Belum diserahkan (klik untuk input/upload)"
+                                                        class="w-6 h-6 rounded-lg bg-amber-100 text-amber-800 inline-flex items-center justify-center shrink-0 cursor-pointer hover:ring-2 hover:ring-amber-400 transition">
                                                     <x-icon name="x" class="w-3.5 h-3.5" />
-                                                </span>
+                                                </button>
                                             @endif
                                         </td>
                                     @endforeach
@@ -730,5 +805,140 @@
             </div>
         @endif
     @endif
+
+    {{-- MODAL POPUP LIHAT / INPUT DOKUMEN CEPAT DARI MATRIKS --}}
+    <div x-show="docModalOpen" x-cloak
+         class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-xs"
+         @keydown.escape.window="docModalOpen = false">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden"
+             @click.outside="docModalOpen = false">
+            <div class="px-5 py-4 border-b border-slate-200 flex items-start justify-between gap-3 bg-slate-50/70">
+                <div class="min-w-0">
+                    <div class="font-bold text-slate-900 text-sm truncate" x-text="docData.docName"></div>
+                    <div class="text-xs text-slate-500 truncate" x-text="docData.pilgrimName + ' (' + docData.docCode + ')'"></div>
+                </div>
+                <button type="button" @click="docModalOpen = false" title="Tutup"
+                        class="w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-500 hover:bg-slate-100 inline-flex items-center justify-center shrink-0">
+                    <x-icon name="x" class="w-4 h-4" />
+                </button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-5 space-y-4">
+                {{-- Mode 1: Pratinjau Berkas (jika sudah ada file terunggah) --}}
+                <div x-show="docData.fileUrl && !docEditMode" class="space-y-3">
+                    <template x-if="!docData.isPdf">
+                        <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-100 flex items-center justify-center max-h-[55vh]">
+                            <img :src="docData.fileUrl" :alt="docData.docName" class="max-h-[55vh] w-auto object-contain">
+                        </div>
+                    </template>
+                    <template x-if="docData.isPdf">
+                        <div class="p-6 rounded-xl border border-rose-200 bg-rose-50 text-center space-y-2">
+                            <div class="font-bold text-rose-700 text-sm">Berkas PDF Tersimpan</div>
+                            <a :href="docData.fileUrl" target="_blank"
+                               class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700">
+                                <x-icon name="eye" class="w-4 h-4" /> Buka File PDF
+                            </a>
+                        </div>
+                    </template>
+
+                    <div x-show="docData.printedName || docData.notes" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-1">
+                        <div x-show="docData.printedName">Nama di dokumen: <strong x-text="docData.printedName"></strong></div>
+                        <div x-show="docData.notes">Catatan: <span x-text="docData.notes"></span></div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <a :href="docData.fileUrl" target="_blank"
+                           class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 inline-flex items-center gap-1.5">
+                            <x-icon name="eye" class="w-4 h-4" /> Buka Ukuran Penuh
+                        </a>
+                        <button type="button" @click="docEditMode = true"
+                                class="px-3.5 py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold hover:bg-slate-900 cursor-pointer">
+                            Ganti Foto / Edit Status
+                        </button>
+                    </div>
+                </div>
+
+                {{-- Mode 2: Form Input / Upload Cepat (jika belum ada file atau klik Ganti/Edit) --}}
+                <form x-show="docEditMode || !docData.fileUrl" method="POST" :action="docData.action" enctype="multipart/form-data" class="space-y-4">
+                    @csrf
+                    <div class="flex items-center justify-between gap-3 flex-wrap p-3 rounded-xl bg-slate-50 border border-slate-200">
+                        <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
+                            <input type="checkbox" name="is_submitted" value="1" x-model="docData.isDone"
+                                   class="w-4 h-4 rounded border-slate-300 text-emerald-600">
+                            <span>Tandai Dokumen Selesai / Diterima</span>
+                        </label>
+                        <select name="ownership" x-model="docData.ownership"
+                                class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold bg-white">
+                            <option value="self">Sudah Punya (Minta Berkas)</option>
+                            <option value="company">Diurus Perusahaan</option>
+                        </select>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="block text-xs font-semibold text-slate-700">Foto / Scan Dokumen (Kamera atau Galeri/PDF)</label>
+                        <input type="file" name="file" x-ref="modalDocInput" class="hidden">
+                        <div class="flex items-center gap-2">
+                            <label title="Foto Langsung (Kamera)"
+                                   class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 text-white text-xs font-semibold inline-flex items-center justify-center gap-2 hover:bg-emerald-700 cursor-pointer">
+                                <x-icon name="camera" class="w-4 h-4" />
+                                <span>Kamera</span>
+                                <input type="file" accept="image/*" capture="environment" class="hidden" @change="handleDocFile($event)">
+                            </label>
+                            <label title="Pilih dari Galeri / PDF"
+                                   class="flex-1 py-2.5 px-3 rounded-xl bg-white border border-emerald-300 text-emerald-700 text-xs font-semibold inline-flex items-center justify-center gap-2 hover:bg-emerald-50 cursor-pointer">
+                                <x-icon name="image" class="w-4 h-4" />
+                                <span>Galeri / PDF</span>
+                                <input type="file" accept="image/*,.pdf" class="hidden" @change="handleDocFile($event)">
+                            </label>
+                        </div>
+
+                        <div x-show="newFileName" x-cloak class="flex items-center gap-2.5 p-2 rounded-xl bg-emerald-50 border border-emerald-200">
+                            <template x-if="!newFileIsPdf && newFilePreview">
+                                <img :src="newFilePreview" alt="Preview" class="w-12 h-12 rounded-lg object-cover border border-slate-200 shrink-0">
+                            </template>
+                            <template x-if="newFileIsPdf">
+                                <div class="w-12 h-12 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 flex items-center justify-center text-[10px] font-bold shrink-0">PDF</div>
+                            </template>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs font-semibold text-slate-800 truncate" x-text="newFileName"></div>
+                                <div class="text-[11px] text-emerald-700">Siap diunggah saat klik Simpan</div>
+                            </div>
+                            <button type="button" @click="clearNewDocFile()" class="w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 inline-flex items-center justify-center">
+                                <x-icon name="x" class="w-4 h-4" />
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama di Dokumen (opsional)</label>
+                            <input type="text" name="printed_name" x-model="docData.printedName" placeholder="Cek beda ejaan..."
+                                   class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan (opsional)</label>
+                            <input type="text" name="notes" x-model="docData.notes" placeholder="Catatan singkat..."
+                                   class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                        <a :href="docData.detailUrl" class="text-xs font-semibold text-emerald-700 hover:underline">Buka Detail Registrasi</a>
+                        <div class="flex items-center gap-2">
+                            <button type="button" @click="docData.fileUrl ? (docEditMode = false) : (docModalOpen = false)"
+                                    class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                                Batal
+                            </button>
+                            <button type="submit"
+                                    class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 inline-flex items-center gap-1.5 cursor-pointer">
+                                <x-icon name="check" class="w-4 h-4" />
+                                <span>Simpan Dokumen</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 </div>
 @endsection
