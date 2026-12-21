@@ -139,6 +139,9 @@ class PackageOperationController extends Controller
                 }
 
                 $oldRoom = $reg->room_number;
+                $newRoomType = in_array(strtolower((string) ($data['room_type'] ?? '')), ['quad', 'triple', 'double', 'quint'], true)
+                    ? strtolower((string) $data['room_type'])
+                    : $reg->room_type;
                 $newRoom = trim((string) ($data['room_number'] ?? '')) ?: null;
                 $newSeat = strtoupper(trim((string) ($data['seat_number'] ?? ''))) ?: null;
                 $newRelation = strtoupper(trim((string) ($data['seat_relation'] ?? ''))) ?: null;
@@ -150,6 +153,7 @@ class PackageOperationController extends Controller
                 }
 
                 $reg->update([
+                    'room_type' => $newRoomType,
                     'room_number' => $newRoom,
                     'seat_number' => $newSeat,
                     'seat_relation' => $newRelation,

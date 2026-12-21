@@ -818,5 +818,47 @@ class RegistrationController extends Controller
         return redirect()->route('registrations.show', $registration)
             ->with('success', 'Data Surat Pernyataan Kesehatan berhasil disimpan dan siap dicetak.');
     }
+
+    public function updateRoomType(Request $request, Registration $registration): RedirectResponse
+    {
+        $validated = $request->validate([
+            'room_type' => ['required', 'in:quad,triple,double,quint'],
+            'upgrade_fee' => ['nullable', 'string', 'max:30'],
+        ]);
+
+        $oldRoom = $registration->room_type;
+        $newRoom = $validated['room_type'];
+        $rawFee = preg_replace('/[^\d\-]/', '', (string) ($validated['upgrade_fee'] ?? '0'));
+        $upgradeFee = (float) ($rawFee === '' || $rawFee === '-' ? 0 : $rawFee);
+
+        $newAddon = max(0, (float) $registration->addon_total + $upgradeFee);
+        $newTotal = max(0, (float) $registration->base_price + $newAddon - (float) $registration->discount_amount);
+        $totalPaid = (float) $registration->total_paid;
+        $newRemaining = max(0, $newTotal - $totalPaid);
+        $newPayStatus = $newRemaining <= 0
+            ? 'paid'
+            : ($totalPaid > 0 ? 'partial' : 'unpaid');
+
+        $registration->update([
+            'room_type' => $newRoom,
+            'addon_total' => $newAddon,
+            'total_price' => $newTotal,
+            'remaining_balance' => $newRemaining,
+            'payment_status' => $newPayStatus,
+        ]);
+
+        $feeText = $upgradeFee != 0 ? ' (penyesuaian biaya upgrade: ' . \App\Support\Format::rupiah($upgradeFee) . ')' : '';
+        ActivityLogger::log(
+            action: 'update',
+            module: 'registrations',
+            description: "Mengubah tipe kamar {$registration->pilgrim?->full_name} ({$registration->registration_no}) dari " . strtoupper($oldRoom) . ' ke ' . strtoupper($newRoom) . $feeText . '.',
+            subject: $registration,
+            oldValues: ['room_type' => $oldRoom],
+            newValues: ['room_type' => $newRoom, 'upgrade_fee' => $upgradeFee]
+        );
+
+        return redirect()->route('registrations.show', $registration)
+            ->with('success', 'Tipe kamar berhasil diubah ke ' . strtoupper($newRoom) . $feeText . '.');
+    }
 }
 

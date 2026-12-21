@@ -64,12 +64,12 @@ Dokumen ini merinci seluruh fitur yang tersedia pada setiap halaman di aplikasi 
   - Ringkasan tagihan, status bayar, status perlengkapan, tombol **Isi / Edit Surat Pernyataan Kesehatan** (8 pertanyaan skrining medis diisi manual oleh user tanpa default otomatis), dan tombol **Cetak Formulir Pendaftaran & Pernyataan Kesehatan (2 Halaman A4 Chrome Print dengan Kop Surat & Footer Pengaturan — siap tanda tangan jemaah)**.
   - **Checklist Kelengkapan Dokumen** dengan tombol **Kamera & Galeri/PDF**, preview arsip tersimpan, cek beda ejaan nama, dan sinkronisasi 2 arah `DOC-VAKSIN` ↔ status vaksin jemaah.
   - Input / tautkan paspor baru (dengan OCR Paspor Kamera/Galeri).
-  - Fitur **Ganti Paket** (dengan penyesuaian selisih harga & log riwayat).
+  - Fitur **Ganti Paket** (dengan penyesuaian selisih harga & log riwayat) dan **Ubah Tipe Kamar** (`Quad` / `Triple` / `Double` / `Quint` + opsi biaya upgrade yang otomatis memperbarui tagihan).
   - Riwayat pembayaran & serah terima perlengkapan.
 
 ### 3.2 Operasional Paket (`/operations`)
 - Pilih paket aktif untuk mengelola operasional keberangkatan dalam **4 Tab Rapi**:
-  1. **Room & Seat:** Pengaturan nomor kamar (`Roomlist`) dan blok seat pesawat per keluarga/jemaah.
+  1. **Room & Seat:** Pengaturan tipe kamar (`Quad`/`Triple`/`Double`/`Quint`), nomor kamar (`Roomlist`), dan blok seat pesawat per keluarga/jemaah.
   2. **ID Card & Koper:** Input ID Card Kemenhaj & No. Koper (merujuk nomor kamar).
   3. **Vaksin & Matriks Dokumen Interaktif:** Update massal status vaksin Meningitis (`belum` / `aktif` / `expired`), dosis, tanggal, dan nomor sertifikat (sinkron 2 arah ke `DOC-VAKSIN`). Kolom checklist vaksin dipisah menjadi **MENINGITIS** (`DOC-VAKSIN`) dan **POLIO** (`DOC-POLIO`) secara independen. Setiap ikon dokumen (`✓` hijau / `⏱` biru / `×` kuning) di matriks dapat **diklik langsung**: jika berkas sudah ada tampil **popup pratinjau dokumen** beserta form pengisian data paspor/vaksin langsung di bawah foto, dan jika belum ada langsung membuka **popup input/upload foto cepat (Kamera & Galeri/PDF)**.
   4. **Easy Passport:** Seleksi batch pengajuan paspor kolektif.

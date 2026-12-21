@@ -53,7 +53,7 @@
     $healthAnswers = $registration->resolvedHealthDeclaration();
 @endphp
 
-<div class="space-y-6" x-data="{ switchModal: false, passportModal: false, healthModal: false, passportMode: '{{ $registration->pilgrim->passports->isNotEmpty() ? 'existing' : 'new' }}' }"
+<div class="space-y-6" x-data="{ switchModal: false, passportModal: false, healthModal: false, roomModal: false, passportMode: '{{ $registration->pilgrim->passports->isNotEmpty() ? 'existing' : 'new' }}' }"
      @open-switch-pkg.window="switchModal = true"
      @open-passport-modal.window="passportModal = true"
      @open-health-modal.window="healthModal = true">
@@ -117,7 +117,13 @@
             <div class="text-xs font-semibold uppercase text-slate-400">Paket &amp; Kamar</div>
             <div class="font-bold text-slate-900">{{ $registration->package->name }}</div>
             <div class="text-xs text-slate-500">Berangkat: {{ $registration->package->departure_date->format('d M Y') }}</div>
-            <div class="text-xs text-slate-500">Kamar: <strong class="uppercase text-slate-800">{{ $registration->room_type }}</strong> • Status: <strong class="uppercase text-emerald-700">{{ $registration->status }}</strong></div>
+            <div class="text-xs text-slate-500 flex items-center justify-between gap-2">
+                <div>Kamar: <strong class="uppercase text-slate-800">{{ $registration->room_type }}</strong> • Status: <strong class="uppercase text-emerald-700">{{ $registration->status }}</strong></div>
+                <button type="button" @click="roomModal = true"
+                        class="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-[11px] font-semibold shrink-0 cursor-pointer">
+                    Ubah Kamar
+                </button>
+            </div>
             @if ($registration->mahrom_name || $registration->needs_wheelchair || $registration->referral_source)
                 <div class="text-[11px] text-slate-500 pt-1 border-t border-slate-100 space-y-0.5">
                     @if ($registration->mahrom_name)
@@ -688,6 +694,47 @@
                             <span>Simpan &amp; Cetak Formulir</span>
                         </button>
                     </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {{-- Modal Ubah Tipe Kamar --}}
+    <div x-show="roomModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs"
+         @keydown.escape.window="roomModal = false">
+        <div @click.outside="roomModal = false" class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full p-6 space-y-4">
+            <div class="flex items-start justify-between gap-2">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900">Ubah Tipe Kamar</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">{{ $registration->pilgrim->full_name }} • Saat ini: <strong class="uppercase">{{ $registration->room_type }}</strong></p>
+                </div>
+                <button type="button" @click="roomModal = false" class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 inline-flex items-center justify-center shrink-0">
+                    <x-icon name="x" class="w-4 h-4" />
+                </button>
+            </div>
+            <form method="POST" action="{{ route('registrations.room-type.update', $registration) }}" class="space-y-3.5">
+                @csrf
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Pilih Tipe Kamar Baru</label>
+                    <select name="room_type" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white font-semibold">
+                        <option value="quad" @selected($registration->room_type === 'quad')>Quad (Sekamar 4)</option>
+                        <option value="triple" @selected($registration->room_type === 'triple')>Triple (Sekamar 3)</option>
+                        <option value="double" @selected($registration->room_type === 'double')>Double (Sekamar 2)</option>
+                        <option value="quint" @selected($registration->room_type === 'quint')>Quint (Sekamar 5)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Biaya Tambahan Upgrade (Rp) <span class="font-normal text-slate-400">(opsional)</span></label>
+                    <input type="text" name="upgrade_fee" data-rupiah value="0" placeholder="0"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold">
+                    <p class="text-[11px] text-slate-500 mt-1">Biarkan <strong>0</strong> jika hanya koreksi tipe kamar tanpa mengubah tagihan. Isi nominal (misal 2.500.000) jika ingin menambah total tagihan jemaah.</p>
+                </div>
+                <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" @click="roomModal = false" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 inline-flex items-center gap-1.5 cursor-pointer">
+                        <x-icon name="check" class="w-4 h-4" />
+                        <span>Simpan Tipe Kamar</span>
+                    </button>
                 </div>
             </form>
         </div>

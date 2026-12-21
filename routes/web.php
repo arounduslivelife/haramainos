@@ -92,6 +92,7 @@ Route::middleware('ensure.installed')->group(function () {
         Route::post('/registrations/{registration}/switch-package', [RegistrationController::class, 'switchPackage'])->name('registrations.switch-package');
         Route::post('/registrations/{registration}/passport', [RegistrationController::class, 'attachPassport'])->name('registrations.passport.attach');
         Route::post('/registrations/{registration}/health-declaration', [RegistrationController::class, 'saveHealthDeclaration'])->name('registrations.health-declaration.save');
+        Route::post('/registrations/{registration}/room-type', [RegistrationController::class, 'updateRoomType'])->name('registrations.room-type.update');
 
         // Serah Terima Perlengkapan Parsial (+ Foto Bukti)
         Route::get('/handovers', [HandoverController::class, 'index'])->name('handovers.index');

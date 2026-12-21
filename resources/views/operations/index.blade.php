@@ -431,7 +431,14 @@
                                             </div>
                                         </td>
                                         <td class="px-3 py-2.5 text-center font-semibold">{{ $p->gender }}</td>
-                                        <td class="px-3 py-2.5 uppercase font-semibold text-slate-700">{{ $reg->room_type }}</td>
+                                        <td class="px-3 py-2.5">
+                                            <select name="rows[{{ $reg->id }}][room_type]" class="px-2 py-1.5 rounded-lg border border-slate-300 text-[11px] font-semibold uppercase bg-white">
+                                                <option value="quad" @selected($reg->room_type === 'quad')>QUAD</option>
+                                                <option value="triple" @selected($reg->room_type === 'triple')>TRIPLE</option>
+                                                <option value="double" @selected($reg->room_type === 'double')>DOUBLE</option>
+                                                <option value="quint" @selected($reg->room_type === 'quint')>QUINT</option>
+                                            </select>
+                                        </td>
                                         <td class="px-3 py-2.5">
                                             <input type="text" name="rows[{{ $reg->id }}][room_number]" value="{{ $reg->room_number }}" placeholder="101"
                                                    class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-mono font-bold uppercase bg-white">
