@@ -118,7 +118,7 @@
             <div class="font-bold text-slate-900">{{ $registration->package->name }}</div>
             <div class="text-xs text-slate-500">Berangkat: {{ $registration->package->departure_date->format('d M Y') }}</div>
             <div class="text-xs text-slate-500 flex items-center justify-between gap-2">
-                <div>Kamar: <strong class="uppercase text-slate-800">{{ $registration->room_type }}</strong> • Status: <strong class="uppercase text-emerald-700">{{ $registration->status }}</strong></div>
+                <div>Kamar: <strong class="uppercase text-slate-800">{{ $registration->room_type }}</strong> • Status: <strong class="uppercase {{ $registration->status === 'departed' ? 'text-indigo-700' : 'text-emerald-700' }}">{{ $registration->status === 'departed' ? 'Sudah Berangkat' : 'Aktif' }}</strong></div>
                 <button type="button" @click="roomModal = true"
                         class="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-[11px] font-semibold shrink-0 cursor-pointer">
                     Ubah Kamar

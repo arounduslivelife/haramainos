@@ -190,6 +190,13 @@ class PackageController extends Controller
                 'banner_path' => $bannerPath,
             ]);
 
+            // Sinkronkan status registrasi jemaah mengikuti status paket
+            if ($package->status === 'open') {
+                $package->registrations()->where('status', 'departed')->update(['status' => 'active']);
+            } elseif (in_array($package->status, ['departed', 'completed'], true)) {
+                $package->registrations()->where('status', 'active')->update(['status' => 'departed']);
+            }
+
             $this->syncEquipments(
                 $package,
                 $request->input('equipments', []),
