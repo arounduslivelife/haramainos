@@ -60,11 +60,23 @@ class SettingController extends Controller
             'expense_prefix' => Setting::getValue('expense_prefix', 'EXP'),
         ];
 
-        $users = User::orderBy('name')->get();
         $immigrationOffices = ImmigrationOffice::orderBy('id')->get();
-        $updateStatus = app(AppUpdateService::class)->getStatus();
 
-        return view('settings.index', compact('settings', 'users', 'immigrationOffices', 'updateStatus'));
+        return view('settings.index', compact('settings', 'immigrationOffices'));
+    }
+
+    public function users(): View
+    {
+        $users = User::orderByDesc('is_active')->orderBy('name')->get();
+
+        return view('settings.users', compact('users'));
+    }
+
+    public function systemUpdate(AppUpdateService $updater): View
+    {
+        $updateStatus = $updater->getStatus();
+
+        return view('settings.system-update', compact('updateStatus'));
     }
 
     public function updateTravel(Request $request): RedirectResponse
@@ -239,7 +251,7 @@ class SettingController extends Controller
             newValues: $user->only(['name', 'email', 'role'])
         );
 
-        return redirect()->route('settings.index')->with('success', "User admin {$user->name} berhasil ditambahkan.");
+        return redirect()->route('users.index')->with('success', "User admin {$user->name} berhasil ditambahkan.");
     }
 
     public function toggleUser(User $user): RedirectResponse
@@ -260,7 +272,7 @@ class SettingController extends Controller
             newValues: ['is_active' => $user->is_active]
         );
 
-        return redirect()->route('settings.index')->with('success', "Status user {$user->name} berhasil diubah.");
+        return redirect()->route('users.index')->with('success', "Status user {$user->name} berhasil diubah.");
     }
 
     public function resetTransactionalData(Request $request): RedirectResponse

@@ -179,9 +179,19 @@
                             <span>Import Data</span>
                         </a>
                         <a href="{{ route('settings.index') }}"
-                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition {{ $navItem(request()->routeIs('settings.*')) }}">
+                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition {{ $navItem(request()->routeIs('settings.index')) }}">
                             <x-icon name="settings" class="w-4 h-4 shrink-0" />
-                            <span>Pengaturan &amp; User</span>
+                            <span>Pengaturan</span>
+                        </a>
+                        <a href="{{ route('users.index') }}"
+                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition {{ $navItem(request()->routeIs('users.*')) }}">
+                            <x-icon name="users" class="w-4 h-4 shrink-0" />
+                            <span>Manajemen User</span>
+                        </a>
+                        <a href="{{ route('system-update.index') }}"
+                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition {{ $navItem(request()->routeIs('system-update.*')) }}">
+                            <x-icon name="refresh" class="w-4 h-4 shrink-0" />
+                            <span>Pembaruan Sistem</span>
                         </a>
                     </div>
                 </div>
@@ -279,8 +289,14 @@
                     <a href="{{ route('import.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm {{ $navItem(request()->routeIs('import.*')) }}">
                         <x-icon name="upload" class="w-4 h-4 shrink-0" /> <span>Import Data</span>
                     </a>
-                    <a href="{{ route('settings.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm {{ $navItem(request()->routeIs('settings.*')) }}">
-                        <x-icon name="settings" class="w-4 h-4 shrink-0" /> <span>Pengaturan &amp; User</span>
+                    <a href="{{ route('settings.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm {{ $navItem(request()->routeIs('settings.index')) }}">
+                        <x-icon name="settings" class="w-4 h-4 shrink-0" /> <span>Pengaturan</span>
+                    </a>
+                    <a href="{{ route('users.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm {{ $navItem(request()->routeIs('users.*')) }}">
+                        <x-icon name="users" class="w-4 h-4 shrink-0" /> <span>Manajemen User</span>
+                    </a>
+                    <a href="{{ route('system-update.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm {{ $navItem(request()->routeIs('system-update.*')) }}">
+                        <x-icon name="refresh" class="w-4 h-4 shrink-0" /> <span>Pembaruan Sistem</span>
                     </a>
                 </nav>
                 <div class="p-4 border-t border-slate-800">

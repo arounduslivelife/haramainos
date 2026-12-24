@@ -209,10 +209,16 @@ Route::middleware('ensure.installed')->group(function () {
         Route::post('/settings/immigration-offices', [SettingController::class, 'storeImmigrationOffice'])->name('settings.immigration.store');
         Route::put('/settings/immigration-offices/{office}', [SettingController::class, 'updateImmigrationOffice'])->name('settings.immigration.update');
         Route::delete('/settings/immigration-offices/{office}', [SettingController::class, 'destroyImmigrationOffice'])->name('settings.immigration.destroy');
+        Route::post('/settings/reset-data', [SettingController::class, 'resetTransactionalData'])->name('settings.reset-data');
+
+        // Manajemen User (Menu Terpisah)
+        Route::get('/users', [SettingController::class, 'users'])->name('users.index');
         Route::post('/settings/users', [SettingController::class, 'storeUser'])->name('settings.users.store');
         Route::post('/settings/users/{user}/toggle', [SettingController::class, 'toggleUser'])->name('settings.users.toggle');
+
+        // Pembaruan Sistem HaramainOS (Menu Terpisah)
+        Route::get('/system-update', [SettingController::class, 'systemUpdate'])->name('system-update.index');
         Route::post('/settings/system-update/check', [SettingController::class, 'checkSystemUpdate'])->name('settings.system-update.check');
         Route::post('/settings/system-update/apply', [SettingController::class, 'applySystemUpdate'])->name('settings.system-update.apply');
-        Route::post('/settings/reset-data', [SettingController::class, 'resetTransactionalData'])->name('settings.reset-data');
     });
 });

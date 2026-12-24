@@ -196,7 +196,9 @@ flowchart LR
 | No | Nama Halaman | URL | Route Name | Status Audit | Keterangan |
 |---|---|---|---|---|---|
 | 44 | Pusat Import Data (4 Tab) | `GET /import` | `import.index` | `HTTP 200` | 4 Tab terpusat: (1) Import Jemaah & Paket `.xlsm`/`.xlsx`, (2) Import Berkas Foto Massal multi-file (`POST /import/documents`), (3) Import Operasional Paket DOE/Seat/Roomlist/Usia (`POST /import/operational`), (4) Import Stok Awal Perlengkapan (`GET /import/stock-template`, `POST /import/stock`). |
-| 45 | Pengaturan & User | `GET /settings` | `settings.index` | `HTTP 200` | Identitas travel, logo/header/footer surat, format nomor surat otomatis, master Kantor Imigrasi, template `.xlsm` SISKOPATUH, toggle AI OCR Gemini (100/hari), manajemen user, **Pembaruan Sistem HaramainOS** (`POST /settings/system-update/check` & `/apply` otomatis + penyesuaian database), dan reset data transaksi. |
+| 45 | Pengaturan | `GET /settings` | `settings.index` | `HTTP 200` | 4 Tab responsif: Profil & Kop Surat, Surat & Imigrasi, OCR AI & Template `.xlsm`, serta Reset Data Transaksi. |
+| 46 | Manajemen User | `GET /users` | `users.index` | `HTTP 200` | Menu terpisah untuk tambah user admin, pencarian, filter status, dan aktifkan/nonaktifkan akun (`POST /settings/users`, `/settings/users/{user}/toggle`). |
+| 47 | Pembaruan Sistem | `GET /system-update` | `system-update.index` | `HTTP 200` | Menu terpisah untuk **Pembaruan Sistem HaramainOS** (`POST /settings/system-update/check` & `/apply`, status versi & database, changelog, dan langkah pembaruan). |
 
 ---
 
