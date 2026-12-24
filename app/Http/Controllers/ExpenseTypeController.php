@@ -60,7 +60,7 @@ class ExpenseTypeController extends Controller
         $expenseType->update([
             'name' => $validated['name'],
             'coa_id' => $validated['coa_id'],
-            'is_active' => $request->boolean('is_active', true),
+            'is_active' => $request->boolean('is_active'),
         ]);
 
         ActivityLogger::log(

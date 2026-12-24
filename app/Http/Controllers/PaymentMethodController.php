@@ -66,7 +66,7 @@ class PaymentMethodController extends Controller
             'account_number' => $validated['account_number'] ?? null,
             'account_holder' => $validated['account_holder'] ?? null,
             'coa_id' => $validated['coa_id'],
-            'is_active' => $request->boolean('is_active', true),
+            'is_active' => $request->boolean('is_active'),
         ]);
 
         ActivityLogger::log(

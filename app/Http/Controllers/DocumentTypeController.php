@@ -54,7 +54,7 @@ class DocumentTypeController extends Controller
         $documentType->update([
             'name' => $validated['name'],
             'is_required' => $request->boolean('is_required', false),
-            'is_active' => $request->boolean('is_active', true),
+            'is_active' => $request->boolean('is_active'),
         ]);
 
         ActivityLogger::log(

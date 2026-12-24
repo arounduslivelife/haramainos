@@ -78,7 +78,7 @@ class EquipmentController extends Controller
             'name' => $validated['name'],
             'target_gender' => $validated['target_gender'] ?? $equipment->target_gender,
             'selling_price' => Format::parseRupiah($validated['selling_price'] ?? 0),
-            'is_active' => $request->boolean('is_active', true),
+            'is_active' => $request->boolean('is_active'),
         ]);
 
         ActivityLogger::log(

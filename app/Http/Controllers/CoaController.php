@@ -71,7 +71,7 @@ class CoaController extends Controller
 
         $coa->update([
             'name' => $validated['name'],
-            'is_active' => $coa->is_system ? true : $request->boolean('is_active', true),
+            'is_active' => $coa->is_system ? true : $request->boolean('is_active'),
         ]);
 
         ActivityLogger::log(
